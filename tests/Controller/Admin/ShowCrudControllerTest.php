@@ -45,6 +45,7 @@ final class ShowCrudControllerTest extends WebTestCase
         self::assertSelectorNotExists('input[name^="Show[pressPhotos]"][required]');
         $client->submitForm('Créer', [
             'Show[title]' => 'Nouveau spectacle',
+            'Show[subtitle]' => 'Un sous-titre',
             'Show[slug]' => 'nouveau-spectacle',
             'Show[published]' => '1',
             'Show[genre]' => 'Clown',
@@ -60,6 +61,7 @@ final class ShowCrudControllerTest extends WebTestCase
         $client->request('GET', '/spectacles/nouveau-spectacle');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Nouveau spectacle');
+        self::assertSelectorTextSame('.show-subtitle', 'Un sous-titre');
     }
 
     public function testUploadedPhotoIsStoredAndShownAsWebp(): void

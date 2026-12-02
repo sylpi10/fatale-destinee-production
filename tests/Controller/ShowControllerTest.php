@@ -62,6 +62,7 @@ final class ShowControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Qu\'est-ce que je fous là ?');
+        self::assertSelectorNotExists('.show-subtitle');
         self::assertSelectorTextSame('.show-genre', 'Clown');
         self::assertSame(
             ['Création 2026', 'À partir de 8 ans', 'EXT / INT', '55 min'],

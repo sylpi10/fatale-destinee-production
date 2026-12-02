@@ -136,15 +136,42 @@
 .show-details {
     width: min(#{$content-width}, 100% - 2 * (#{$felt-inset} + 32px));
     margin: 0 auto;
-    .show-title {
-        display: inline-block;
-        margin: 32px 0 20px;
-        font-family: $font-title;
-        font-weight: 400;
-        font-size: clamp(2.6rem, 6vw, 4.2rem);
-        line-height: 1.05;
-        letter-spacing: 0.03em;
-        color: $red;
+    .title-wrapper {
+        display: flex;
+        align-items: baseline;
+        padding: 0;
+        margin: 0;
+        gap: 10px 30px;
+        @media (max-width: $bp-nav) {
+            flex-direction: column;
+        }
+        .show-title {
+            display: inline-block;
+            margin: 32px 0 20px;
+            font-family: $font-title;
+            font-weight: 400;
+            font-size: clamp(2.6rem, 6vw, 4.2rem);
+            line-height: 1.05;
+            letter-spacing: 0.03em;
+            color: $red;
+        }
+
+        .show-subtitle {
+            display: flex;
+            position: relative;
+            margin: 0 !important;
+            font-family: $font-menu;
+            font-weight: 500;
+            font-size: clamp(1.3rem, 3vw, 1.8rem);
+            line-height: 1.25;
+            letter-spacing: 0.03em;
+            color: $red;
+            bottom: -40px;
+            @media (max-width: $bp-nav) {
+                bottom: auto;
+                top: -20px;
+            }
+        }
     }
 
     .show-genre {

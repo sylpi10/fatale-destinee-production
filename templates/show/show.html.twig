@@ -19,7 +19,12 @@
     </div>
 
     <div class="show-details">
-    <h1 class="show-title frame">{{ show.title }}</h1>
+    <div class="title-wrapper">
+        <h1 class="show-title frame">{{ show.title }}</h1>
+        {% if show.subtitle %}
+            <p class="show-subtitle">{{ show.subtitle }}</p>
+        {% endif %}
+    </div>
     {% if show.genre %}
         <div><span class="show-genre frame frame--thin">{{ show.genre }}</span></div>
     {% endif %}

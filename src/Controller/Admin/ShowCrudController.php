@@ -64,6 +64,9 @@ final class ShowCrudController extends AbstractCrudController
     {
         yield FormField::addTab('Le spectacle');
         yield TextField::new('title', 'Titre');
+        yield TextField::new('subtitle', 'Sous-titre')
+            ->setHelp('Facultatif. Sous le titre sur la page du spectacle, affiché en minuscules.')
+            ->hideOnIndex();
         yield SlugField::new('slug', 'Adresse')
             ->setTargetFieldName('title')
             ->setHelp('Fin de l’adresse de la page : /spectacles/…')

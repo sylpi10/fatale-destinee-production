@@ -31,6 +31,11 @@ class Show
     #[Assert\Length(max: 150)]
     private ?string $title = null;
 
+    /** Under the title on the page, displayed in lowercase. */
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150)]
+    private ?string $subtitle = null;
+
     #[ORM\Column(length: 160, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'Seulement des minuscules, des chiffres et des tirets.')]
@@ -158,6 +163,18 @@ class Show
     public function setTitle(?string $title): static
     {
         $this->title = $title;
+
+        return $this;
+    }
+
+    public function getSubtitle(): ?string
+    {
+        return $this->subtitle;
+    }
+
+    public function setSubtitle(?string $subtitle): static
+    {
+        $this->subtitle = $subtitle;
 
         return $this;
     }
