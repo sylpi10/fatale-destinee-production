@@ -39,6 +39,23 @@ final class SecurityControllerTest extends WebTestCase
         self::assertSame(self::USERNAME, $this->client->getContainer()->get('security.token_storage')->getToken()?->getUserIdentifier());
     }
 
+    public function testTheLogoutLinkOfTheAdminLogsTheUserOut(): void
+    {
+        $user = static::getContainer()->get(UserRepository::class)->findOneBy(['username' => self::USERNAME]);
+        $user->setRoles(['ROLE_ADMIN']);
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        $this->client->loginUser($user);
+        $this->client->followRedirects();
+        $this->client->request('GET', '/admin');
+
+        $this->client->clickLink('Déconnexion');
+
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->client->getContainer()->get('security.token_storage')->getToken());
+        $this->client->request('GET', '/admin');
+        self::assertRouteSame('app_login');
+    }
+
     public function testWrongPasswordShowsAnError(): void
     {
         $this->login('wrong');

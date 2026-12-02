@@ -18,7 +18,8 @@ final class SecurityController extends AbstractController
         ]);
     }
 
-    #[Route("/logout", name: "app_logout", methods: ["POST"])]
+    // Any method: the "Déconnexion" link of EasyAdmin is a GET.
+    #[Route("/logout", name: "app_logout")]
     public function logout(): never
     {
         throw new \LogicException(
