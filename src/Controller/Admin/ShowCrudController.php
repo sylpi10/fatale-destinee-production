@@ -104,7 +104,7 @@ final class ShowCrudController extends AbstractCrudController
             ->setHelp('Au choix : un lien YouTube / Vimeo, ou un fichier vidéo. Si les deux sont remplis, le fichier est affiché.')
             ->hideOnIndex();
         yield UrlField::new('teaserUrl', 'Lien')
-            ->setHelp('Lien « intégrer » de la vidéo (YouTube : https://www.youtube.com/embed/…, Vimeo : https://player.vimeo.com/video/…).')
+            ->setHelp('Lien YouTube ou Vimeo : le lien « Partager » ou l’adresse de la page de la vidéo suffit.')
             ->hideOnIndex();
         yield FileField::new('teaserFile', 'Fichier vidéo')
             ->setBasePath(self::UPLOAD_PATH)

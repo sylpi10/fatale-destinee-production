@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Entity\Performance;
 use App\Entity\Show;
 use App\Entity\ShowCredit;
@@ -110,6 +111,30 @@ final class ShowControllerTest extends WebTestCase
 
         self::assertSelectorExists('.teaser iframe[src="https://player.vimeo.com/video/1"]');
         self::assertSelectorNotExists('.teaser video');
+    }
+
+    #[DataProvider('shareLinks')]
+    public function testAShareLinkIsTurnedIntoAnEmbedLink(string $link, string $embed): void
+    {
+        $this->persist((new Show())
+            ->setTitle('Girouette')
+            ->setSlug('girouette')
+            ->setPublished(true)
+            ->setTeaserUrl($link));
+
+        $this->client->request('GET', '/spectacles/girouette');
+
+        self::assertSame($embed, $this->client->getCrawler()->filter('.teaser iframe')->attr('src'));
+    }
+
+    public static function shareLinks(): iterable
+    {
+        yield 'youtu.be share link' => ['https://youtu.be/sCytesSG_PM?si=LiphDIYMw963dvsb', 'https://www.youtube.com/embed/sCytesSG_PM'];
+        yield 'youtu.be with start time' => ['https://youtu.be/sCytesSG_PM?si=abc&t=90', 'https://www.youtube.com/embed/sCytesSG_PM?start=90'];
+        yield 'watch page' => ['https://www.youtube.com/watch?v=sCytesSG_PM&list=PL1', 'https://www.youtube.com/embed/sCytesSG_PM'];
+        yield 'shorts' => ['https://youtube.com/shorts/sCytesSG_PM', 'https://www.youtube.com/embed/sCytesSG_PM'];
+        yield 'embed link kept' => ['https://www.youtube.com/embed/sCytesSG_PM', 'https://www.youtube.com/embed/sCytesSG_PM'];
+        yield 'vimeo page' => ['https://vimeo.com/76979871', 'https://player.vimeo.com/video/76979871'];
     }
 
     public function testPastDatesAreOnTheShowPageAndUpcomingOnesOnTheAgenda(): void

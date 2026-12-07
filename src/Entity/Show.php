@@ -316,6 +316,36 @@ class Show
         return $this->teaserUrl;
     }
 
+    /**
+     * The teaser link in a form an iframe accepts: YouTube and Vimeo refuse to be
+     * framed on their regular pages, so share/watch links are turned into embed links.
+     */
+    public function getTeaserEmbedUrl(): ?string
+    {
+        if (null === $this->teaserUrl) {
+            return null;
+        }
+
+        $patterns = [
+            '~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})(?:[?&#](.*))?~i' => 'https://www.youtube.com/embed/%s',
+            '~^https?://(?:www\.)?youtube-nocookie\.com/embed/([\w-]{11})~i' => 'https://www.youtube-nocookie.com/embed/%s',
+            '~^https?://(?:www\.)?vimeo\.com/(\d+)~i' => 'https://player.vimeo.com/video/%s',
+        ];
+        foreach ($patterns as $pattern => $embed) {
+            if (preg_match($pattern, $this->teaserUrl, $matches)) {
+                $url = \sprintf($embed, $matches[1]);
+                // Keep a start time (?t=90 / ?t=1m30s / ?start=90) when the link has one.
+                if (str_contains($embed, 'youtube.com') && preg_match('~(?:^|&)(?:t|start)=(?:(\d+)m)?(\d+)s?(?:&|$)~', $matches[2] ?? '', $time)) {
+                    $url .= '?start='.((int) $time[1] * 60 + (int) $time[2]);
+                }
+
+                return $url;
+            }
+        }
+
+        return $this->teaserUrl;
+    }
+
     public function setTeaserUrl(?string $teaserUrl): static
     {
         $this->teaserUrl = $teaserUrl;
