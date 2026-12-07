@@ -139,15 +139,15 @@
     .title-wrapper {
         display: flex;
         align-items: baseline;
-        padding: 0;
-        margin: 0;
-        gap: 10px 30px;
+        justify-content: center;
+        margin: 32px 0 20px;
+        gap: 10px 40px;
+        padding: 0 40px;
         @media (max-width: $bp-nav) {
             flex-direction: column;
         }
         .show-title {
             display: inline-block;
-            margin: 32px 0 20px;
             font-family: $font-title;
             font-weight: 400;
             font-size: clamp(2.6rem, 6vw, 4.2rem);
@@ -163,10 +163,9 @@
             font-family: $font-menu;
             font-weight: 500;
             font-size: clamp(1.3rem, 3vw, 1.8rem);
-            line-height: 1.25;
+            // line-height: 1.25;
             letter-spacing: 0.03em;
             color: $red;
-            bottom: -40px;
             @media (max-width: $bp-nav) {
                 bottom: auto;
                 top: -20px;
@@ -194,22 +193,58 @@
 
     .show-columns {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 56px;
-
-        @media (max-width: $bp-nav) {
+        &.teaser {
             grid-template-columns: 1fr;
         }
-    }
-}
+        &.pro-space {
+            grid-template-columns: 1fr 1fr;
+            @media (max-width: $bp-nav) {
+                grid-template-columns: 1fr;
+            }
+        }
+        gap: 36px;
+        .catchphrase {
+            margin: 0;
+            font-family: $font-hand;
+            font-weight: 700;
+            font-size: 2.1rem;
+            line-height: 1.25;
+            color: $red;
+        }
 
-.catchphrase {
-    margin: 0 0 32px;
-    font-family: $font-hand;
-    font-weight: 700;
-    font-size: 2.1rem;
-    line-height: 1.25;
-    color: $red;
+        .teaser-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 42px;
+            align-items: start;
+
+            @media (max-width: $bp-nav) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .synopsis p:first-of-type {
+                margin-top: 0;
+            }
+
+            // Not stretched to the height of the synopsis: the frame hugs the video.
+            .teaser {
+                align-self: start;
+
+                iframe,
+                video {
+                    display: block;
+                    width: 100%;
+                    aspect-ratio: 16 / 9;
+                    border: 0;
+                    margin: 0;
+                }
+
+                video {
+                    background: #000;
+                }
+            }
+        }
+    }
 }
 
 .pro-links {
@@ -260,22 +295,6 @@
     }
 }
 
-.teaser {
-    padding: 8px;
-
-    iframe,
-    video {
-        display: block;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        border: 0;
-    }
-
-    video {
-        background: #000;
-    }
-}
-
 // Sketch 5'': "Quelques dates jouées", then the photos that scroll with the arrow.
 .played-dates {
     margin: 0 0 32px;
@@ -293,8 +312,12 @@
 }
 
 .carousel {
+    width: 75%;
+    margin: auto;
     position: relative;
-    padding: 8px;
+    @media (max-width: $bp-nav) {
+        width: 90%;
+    }
 }
 
 .carousel-track {

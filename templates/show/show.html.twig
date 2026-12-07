@@ -19,8 +19,9 @@
     </div>
 
     <div class="show-details">
-    <div class="title-wrapper">
-        <h1 class="show-title frame">{{ show.title }}</h1>
+    <div class="title-wrapper frame">
+        <h1 class="show-title">{{ show.title }}
+        </h1>
         {% if show.subtitle %}
             <p class="show-subtitle">{{ show.subtitle }}</p>
         {% endif %}
@@ -43,11 +44,11 @@
     {% endif %}
 
     {# Sketch 5': catchphrase and teaser on the left, synopsis on the right. #}
-    <div class="section show-columns">
-        <div>
-            {% if show.catchphrase %}
-                <p class="catchphrase">{{ show.catchphrase }}</p>
-            {% endif %}
+    <div class="section show-columns teaser">
+        {% if show.catchphrase %}
+            <p class="catchphrase">{{ show.catchphrase }}</p>
+        {% endif %}
+        <div class="teaser-wrapper">
             {% if show.teaserFile %}
                 <div class="teaser frame">
                     <video src="{{ asset('uploads/spectacles/' ~ show.teaserFile) }}" controls preload="metadata" playsinline
@@ -59,19 +60,20 @@
                         allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
                 </div>
             {% endif %}
-        </div>
-        <div>
             {% if show.synopsis|paragraphs is not empty %}
-                <h2 class="sr-only">Synopsis</h2>
-                {% for paragraph in show.synopsis|paragraphs %}
-                    <p>{{ paragraph|nl2br }}</p>
-                {% endfor %}
+                {# One block, so all the paragraphs stay in the column next to the teaser. #}
+                <div class="synopsis">
+                    <h2 class="sr-only">Synopsis</h2>
+                    {% for paragraph in show.synopsis|paragraphs %}
+                        <p>{{ paragraph|nl2br }}</p>
+                    {% endfor %}
+                </div>
             {% endif %}
         </div>
     </div>
 
     {# Sketch 5'': documents for programmers, credits, past dates, photos, partners. #}
-    <div class="section show-columns">
+    <div class="section show-columns pro-space">
         <div>
             {% if show.proDocuments is not empty or show.pressPhotos is not empty %}
                 <h2 class="label frame frame--ink">Espace pro</h2>
@@ -112,34 +114,34 @@
                 </ul>
             {% endif %}
 
-            {% if show.galleryPhotos is not empty %}
-                <h2 class="sr-only">Photos du spectacle</h2>
-                {# A region named "carrousel" for screen readers; the arrows say which photo is shown. #}
-                <div class="carousel frame" data-controller="carousel" data-action="keydown.esc@window->carousel#exitFullscreen fullscreenchange@document->carousel#fullscreenChanged" role="region" aria-roledescription="carrousel" aria-label="Photos du spectacle">
-                    <ul id="{{ 'carousel-' ~ show.slug }}" class="carousel-track" data-carousel-target="track" data-action="scroll->carousel#update" tabindex="0" aria-label="Photos, à faire défiler avec les flèches du clavier">
-                        {% for photo in show.galleryPhotos %}
-                            <li role="group" aria-roledescription="photo" aria-label="{{ loop.index }} sur {{ loop.length }}">
-                                <img {{ image_attrs('uploads/spectacles/' ~ photo, '(min-width: 1220px) 560px, (min-width: 960px) 50vw, 100vw') }} alt="{{ show.title }} – photo {{ loop.index }} sur {{ loop.length }}" loading="lazy">
-                            </li>
-                        {% endfor %}
-                    </ul>
-                    <button type="button" class="carousel-fullscreen" data-action="carousel#toggleFullscreen" data-carousel-target="fullscreenButton" aria-pressed="false">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-                        <span class="sr-only">Voir en plein écran</span>
-                    </button>
-                    {% if show.galleryPhotos|length > 1 %}
-                        <button type="button" class="carousel-button carousel-button--prev" data-action="carousel#previous" aria-controls="{{ 'carousel-' ~ show.slug }}">
-                            <span aria-hidden="true">‹</span><span class="sr-only">Photo précédente</span>
-                        </button>
-                        <button type="button" class="carousel-button carousel-button--next" data-action="carousel#next" aria-controls="{{ 'carousel-' ~ show.slug }}">
-                            <span aria-hidden="true">›</span><span class="sr-only">Photo suivante</span>
-                        </button>
-                        <p class="sr-only" aria-live="polite" data-carousel-target="status"></p>
-                    {% endif %}
-                </div>
-            {% endif %}
         </div>
     </div>
+        {% if show.galleryPhotos is not empty %}
+            <h2 class="sr-only">Photos du spectacle</h2>
+            {# A region named "carrousel" for screen readers; the arrows say which photo is shown. #}
+            <div class="carousel frame" data-controller="carousel" data-action="keydown.esc@window->carousel#exitFullscreen fullscreenchange@document->carousel#fullscreenChanged" role="region" aria-roledescription="carrousel" aria-label="Photos du spectacle">
+                <ul id="{{ 'carousel-' ~ show.slug }}" class="carousel-track" data-carousel-target="track" data-action="scroll->carousel#update" tabindex="0" aria-label="Photos, à faire défiler avec les flèches du clavier">
+                    {% for photo in show.galleryPhotos %}
+                        <li role="group" aria-roledescription="photo" aria-label="{{ loop.index }} sur {{ loop.length }}">
+                            <img {{ image_attrs('uploads/spectacles/' ~ photo, '(min-width: 1220px) 560px, (min-width: 960px) 50vw, 100vw') }} alt="{{ show.title }} – photo {{ loop.index }} sur {{ loop.length }}" loading="lazy">
+                        </li>
+                    {% endfor %}
+                </ul>
+                <button type="button" class="carousel-fullscreen" data-action="carousel#toggleFullscreen" data-carousel-target="fullscreenButton" aria-pressed="false">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    <span class="sr-only">Voir en plein écran</span>
+                </button>
+                {% if show.galleryPhotos|length > 1 %}
+                    <button type="button" class="carousel-button carousel-button--prev" data-action="carousel#previous" aria-controls="{{ 'carousel-' ~ show.slug }}">
+                        <span aria-hidden="true">‹</span><span class="sr-only">Photo précédente</span>
+                    </button>
+                    <button type="button" class="carousel-button carousel-button--next" data-action="carousel#next" aria-controls="{{ 'carousel-' ~ show.slug }}">
+                        <span aria-hidden="true">›</span><span class="sr-only">Photo suivante</span>
+                    </button>
+                    <p class="sr-only" aria-live="polite" data-carousel-target="status"></p>
+                {% endif %}
+            </div>
+        {% endif %}
 
     {% if show.partners is not empty %}
         <section class="section">
