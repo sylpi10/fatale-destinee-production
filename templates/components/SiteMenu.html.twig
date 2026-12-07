@@ -10,7 +10,7 @@
     data-action="keydown.esc@document->menu#close turbo:before-cache@document->menu#reset"
 >
     <a href="{{ path('app_home') }}" class="site-logo" data-menu-inert>
-        <img src="{{ asset('images/logo-fdp-small.webp') }}" alt="Fatale Destinée Production – accueil" width="256" height="256">
+        <img {{ site_image_attrs('logo_small', '120px') }} alt="Fatale Destinée Production – accueil">
     </a>
     <button type="button" class="menu-button frame frame--thin" aria-expanded="false" aria-controls="site-menu"
         data-menu-target="button" data-action="menu#toggle"

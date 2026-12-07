@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Repository\CompanyRepository;
+use App\Repository\SiteImagesRepository;
 use App\Repository\WorkshopRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -23,6 +24,7 @@ final class DashboardController extends AbstractDashboardController
     public function __construct(
         private readonly CompanyRepository $companyRepository,
         private readonly WorkshopRepository $workshopRepository,
+        private readonly SiteImagesRepository $siteImagesRepository,
     ) {}
 
     public function index(): Response
@@ -44,6 +46,9 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(CompanyCrudController::class, 'La compagnie', 'fa fa-building-columns')
             ->setAction(Action::EDIT)
             ->setEntityId((int) $this->companyRepository->get()->getId());
+        yield MenuItem::linkTo(SiteImagesCrudController::class, 'Images du site', 'fa fa-images')
+            ->setAction(Action::EDIT)
+            ->setEntityId((int) $this->siteImagesRepository->get()->getId());
         yield MenuItem::linkTo(UserCrudController::class, 'Membres et comptes', 'fa fa-users');
         yield MenuItem::linkTo(ShowCrudController::class, 'Spectacles', 'fa fa-masks-theater');
         yield MenuItem::linkTo(WorkshopCrudController::class, 'Ateliers', 'fa fa-chalkboard-user')

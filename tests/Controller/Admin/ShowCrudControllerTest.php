@@ -214,7 +214,7 @@ final class ShowCrudControllerTest extends WebTestCase
             }
 
             $client->request('GET', '/spectacles/spectacle-en-tournee');
-            self::assertSelectorTextContains('.played-dates', 'Perpignan – Festival de printemps');
+            self::assertSelectorTextContains('.played-dates', 'PerpignanFestival de printemps');
             self::assertSelectorCount(2, '.carousel img');
         } finally {
             foreach ($show->getGalleryPhotos() as $photo) {

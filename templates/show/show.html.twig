@@ -108,7 +108,7 @@
                     {% for performance in past_performances %}
                         <li>
                             <strong>{{ performance.date|format_date(pattern: 'd MMM y') }}</strong>
-                            – {{ performance.place }}{% if performance.event %} </br> {{ performance.event }}{% endif %}
+                            – {{ performance.place }}{% if performance.event %}<br>{{ performance.event }}{% endif %}
                         </li>
                     {% endfor %}
                 </ul>

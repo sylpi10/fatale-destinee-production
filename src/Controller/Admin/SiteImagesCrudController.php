@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\SiteImages;
+use App\Image\WebpConverter;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+
+/**
+ * The single row of the site images: the menu links straight to its edit page.
+ *
+ * @extends AbstractCrudController<SiteImages>
+ */
+final class SiteImagesCrudController extends AbstractCrudController
+{
+    public const string UPLOAD_PATH = 'uploads/site';
+
+    public function __construct(
+        private readonly WebpConverter $webpConverter,
+    ) {
+    }
+
+    public static function getEntityFqcn(): string
+    {
+        return SiteImages::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('Images du site')
+            ->setEntityLabelInPlural('Images du site')
+            ->setPageTitle(Crud::PAGE_EDIT, 'Images du site');
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        $viewOnSite = Action::new('viewOnSite', 'Voir sur le site', 'fa fa-eye')
+            ->linkToRoute('app_home')
+            ->setHtmlAttributes(['target' => '_blank']);
+
+        return $actions
+            ->disable(Action::NEW, Action::DELETE, Action::BATCH_DELETE)
+            ->add(Crud::PAGE_EDIT, $viewOnSite)
+            ->remove(Crud::PAGE_EDIT, Action::SAVE_AND_RETURN);
+    }
+
+    public function configureFields(string $pageName): iterable
+    {
+        yield $this->imageField('logo', 'Logo', 1024)
+            ->setHelp('Au centre de la page d’accueil et en haut à gauche des autres pages. PNG transparent conseillé, carré. Vide : le logo d’origine.');
+
+        yield FormField::addFieldset('Page d’accueil')
+            ->setHelp('Les deux personnes de chaque côté du logo. Images en hauteur (2 × 3), détourées sur fond transparent (PNG). Vide : l’image d’origine.');
+        yield $this->imageField('homeLeftImage', 'Image de gauche', 1600);
+        yield TextField::new('homeLeftImageAlt', 'Description de l’image de gauche')
+            ->setHelp('Qui est sur l’image, pour les malvoyants et Google (texte alternatif).');
+        yield $this->imageField('homeRightImage', 'Image de droite', 1600);
+        yield TextField::new('homeRightImageAlt', 'Description de l’image de droite')
+            ->setHelp('Qui est sur l’image, pour les malvoyants et Google (texte alternatif).');
+    }
+
+    private function imageField(string $property, string $label, int $maxSize): ImageField
+    {
+        return ImageField::new($property, $label)
+            ->setBasePath(self::UPLOAD_PATH)
+            ->setUploadDir('public/'.self::UPLOAD_PATH)
+            ->setUploadedFileNamePattern('[slug]-[randomhash].webp')
+            // Converted to WebP, transparency kept; no point in storing more than shown.
+            ->setFormTypeOption('upload_new', $this->webpConverter->withMaxSize($maxSize))
+            ->mimeTypes('image/jpeg,image/png,image/gif,image/webp', 'JPEG, PNG, GIF ou WebP uniquement.');
+    }
+}

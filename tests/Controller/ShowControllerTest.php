@@ -217,7 +217,7 @@ final class ShowControllerTest extends WebTestCase
 
         $this->client->request('GET', '/spectacles/girouette');
         self::assertSame(
-            ['20 mai 2026 – Montpellier – Festival Saperlipopette', '2 mars 2026 – Perpignan'],
+            ['20 mai 2026 – MontpellierFestival Saperlipopette', '2 mars 2026 – Perpignan'],
             $this->client->getCrawler()->filter('.played-dates li')->each(static fn ($li): string => $li->text()),
         );
 

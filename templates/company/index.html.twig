@@ -10,7 +10,7 @@
         {% if company.image %}
             <img {{ image_attrs('uploads/compagnie/' ~ company.image, '(min-width: 1220px) 450px, (min-width: 960px) 40vw, 100vw') }} alt="{{ company.imageAlt }}" fetchpriority="high">
         {% else %}
-            <img src="{{ asset('images/logo-fdp.webp') }}" alt="" width="1024" height="1024">
+            <img {{ site_image_attrs('logo', '(min-width: 1220px) 450px, (min-width: 960px) 40vw, 100vw') }} alt="">
         {% endif %}
         <div>
             <h1 class="sr-only">La compagnie</h1>

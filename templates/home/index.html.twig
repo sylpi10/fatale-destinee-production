@@ -9,8 +9,9 @@
 
 {% block layout %}
     <div class="home">
-        <img src="{{ asset('images/teddy.webp') }}" class="home-figure home-figure--left" width="1024" height="1536" alt="Teddy Moulin">
-        <img src="{{ asset('images/angeline.webp') }}" class="home-figure home-figure--right" width="1024" height="1536" alt="Angéline Delourme">
+        {# Uploaded in the admin ("Images du site"), or the images of assets/images. #}
+        <img {{ site_image_attrs('home_left', '560px') }} class="home-figure home-figure--left" alt="{{ site_images().homeLeftImageAlt }}">
+        <img {{ site_image_attrs('home_right', '560px') }} class="home-figure home-figure--right" alt="{{ site_images().homeRightImageAlt }}">
 
         <main id="contenu" class="home-center" tabindex="-1">
             <twig:FlashMessages />
@@ -20,7 +21,7 @@
                     data-action="logo-sound#play"
                     data-logo-sound-phrases-value="{{ ['Aïe !', 'Touche pas à mon chapeau !', 'Ouille !', 'Hé ho, doucement !']|json_encode }}"
                 >
-                    <img src="{{ asset('images/logo-fdp.webp') }}" alt="Fatale Destinée Production" width="1024" height="1024" fetchpriority="high">
+                    <img {{ site_image_attrs('logo', 'min(58vh, 70vw, 520px)') }} alt="Fatale Destinée Production" fetchpriority="high">
                 </button>
             </h1>
 
