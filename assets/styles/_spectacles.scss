@@ -437,7 +437,7 @@
     transition: background 0.2s;
 
     &:hover {
-        opacity: 0.7;
+        opacity: 0.85;
     }
 
     &:focus-visible {
@@ -493,16 +493,16 @@
     }
 }
 
-// Under the MENU button (z-index 50) that floats on the right.
 .document-bar {
     position: sticky;
-    top: calc(var(--felt-inset) + 16px);
+    top: calc(var(--felt-inset));
+    padding-top: 16px;
     z-index: 30;
     display: flex;
     align-items: center;
     gap: 16px;
     margin-bottom: 16px;
-    padding: 8px 0;
+    padding: 16px 0 8px;
     background: $paper;
 
     &__details {
@@ -514,11 +514,8 @@
 .document-viewer {
     display: block;
     width: 100%;
-    // As tall as the screen minus the bar, so the reader scrolls inside the document.
-    height: calc(100dvh - 2 * var(--felt-inset) - 110px);
-    min-height: 480px;
+    min-height: 780px;
     padding: 8px;
-
     &__fallback {
         padding: 24px;
     }
