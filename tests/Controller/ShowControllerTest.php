@@ -209,6 +209,7 @@ final class ShowControllerTest extends WebTestCase
         self::assertSelectorExists('#carousel-girouette.carousel-track[tabindex="0"]');
         self::assertSelectorTextContains('[data-action="carousel#next"][aria-controls="carousel-girouette"] .sr-only', 'Photo suivante');
         self::assertSelectorExists('[data-carousel-target="status"][aria-live="polite"]');
+        self::assertSelectorTextContains('[data-action="carousel#toggleFullscreen"][aria-pressed="false"] .sr-only', 'Voir en plein écran');
     }
 
     public function testThePartnerLogosAreShownWithTheirNameAndNothingWithoutPartners(): void
