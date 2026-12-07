@@ -7,7 +7,8 @@ namespace App\Image;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Re-encodes images to WebP with GD, shrinking those wider or taller than MAX_SIZE.
+ * Re-encodes images to WebP with GD, shrinking those wider or taller than MAX_SIZE
+ * (or the size given to withMaxSize()).
  *
  * Invokable with the signature of EasyAdmin's "upload_new" form option, so an
  * ImageField stores the converted file instead of the uploaded one.
@@ -17,6 +18,19 @@ final class WebpConverter
     public const int MAX_SIZE = 2400;
     /** GD can't tune libwebp (no sharp YUV): below 95 it blurs dark areas, which stage photos are full of. */
     public const int QUALITY = 95;
+
+    public function __construct(
+        private readonly int $maxSize = self::MAX_SIZE,
+    ) {
+    }
+
+    /**
+     * A converter for images shown small, e.g. logos: no point in storing 2400 px.
+     */
+    public function withMaxSize(int $maxSize): self
+    {
+        return new self($maxSize);
+    }
 
     public function __invoke(UploadedFile $file, string $uploadDir, string $fileName): void
     {
@@ -36,7 +50,7 @@ final class WebpConverter
         }
 
         // A WebP that needs no resizing is kept as is: re-encoding a lossy file only loses quality.
-        if (IMAGETYPE_WEBP === @exif_imagetype($source) && max(imagesx($image), imagesy($image)) <= self::MAX_SIZE) {
+        if (IMAGETYPE_WEBP === @exif_imagetype($source) && max(imagesx($image), imagesy($image)) <= $this->maxSize) {
             if (!copy($source, $target)) {
                 throw new \RuntimeException(\sprintf('Could not write "%s".', $target));
             }
@@ -84,11 +98,11 @@ final class WebpConverter
     {
         $width = imagesx($image);
         $height = imagesy($image);
-        if (max($width, $height) <= self::MAX_SIZE) {
+        if (max($width, $height) <= $this->maxSize) {
             return $image;
         }
 
-        $ratio = self::MAX_SIZE / max($width, $height);
+        $ratio = $this->maxSize / max($width, $height);
         $scaled = imagecreatetruecolor((int) round($width * $ratio), (int) round($height * $ratio));
         // Copies the alpha channel as is instead of blending it onto the black canvas.
         imagealphablending($scaled, false);

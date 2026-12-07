@@ -8,6 +8,7 @@ use App\Entity\Company;
 use App\Entity\Show;
 use App\Entity\ShowCredit;
 use App\Entity\User;
+use App\Entity\Workshop;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -105,6 +106,17 @@ final class AppFixtures extends Fixture
             ->setMember($angeline)
             ->setGenre('Clown')
             ->setImage($this->copy('spectacles', 'angeline-solo.webp')));
+
+        // Text of the previous site; no photo: the page shows images/atelier.webp.
+        $manager->persist((new Workshop())
+            ->setSubtitle('du Maréchal Fraîcheur')
+            ->setText(<<<'TXT'
+                Organisés par la Compagnie Domovoi, les ateliers se déroulent en deux groupes distincts : le mardi de 20h à 22h, salle des Arceaux, 14 bis rue Saint-Louis, et le jeudi de 19h30 à 21h30, 16 rue Dom Vaissette.
+
+                Travail du lâcher-prise, de l'improvisation, du corps, de l'espace, du rythme dans une première partie de l'année. Travail du texte dans un second temps et mise en scène d'un spectacle à partir de janvier. Plusieurs représentations en juin.
+
+                400 € l'année, paiement en plusieurs fois possible.
+                TXT));
 
         $manager->flush();
     }

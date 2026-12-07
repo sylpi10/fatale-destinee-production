@@ -139,10 +139,17 @@ class Show
     #[Assert\Valid]
     private Collection $performances;
 
+    /** @var Collection<int, ShowPartner> */
+    #[ORM\OneToMany(targetEntity: ShowPartner::class, mappedBy: 'show', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
+    #[Assert\Valid]
+    private Collection $partners;
+
     public function __construct()
     {
         $this->credits = new ArrayCollection();
         $this->performances = new ArrayCollection();
+        $this->partners = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -539,6 +546,33 @@ class Show
     {
         if ($this->performances->removeElement($performance) && $performance->getShow() === $this) {
             $performance->setShow(null);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ShowPartner>
+     */
+    public function getPartners(): Collection
+    {
+        return $this->partners;
+    }
+
+    public function addPartner(ShowPartner $partner): static
+    {
+        if (!$this->partners->contains($partner)) {
+            $this->partners->add($partner);
+            $partner->setShow($this);
+        }
+
+        return $this;
+    }
+
+    public function removePartner(ShowPartner $partner): static
+    {
+        if ($this->partners->removeElement($partner) && $partner->getShow() === $this) {
+            $partner->setShow(null);
         }
 
         return $this;

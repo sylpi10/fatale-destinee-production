@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Repository\CompanyRepository;
+use App\Repository\WorkshopRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -21,6 +22,7 @@ final class DashboardController extends AbstractDashboardController
 {
     public function __construct(
         private readonly CompanyRepository $companyRepository,
+        private readonly WorkshopRepository $workshopRepository,
     ) {}
 
     public function index(): Response
@@ -44,6 +46,9 @@ final class DashboardController extends AbstractDashboardController
             ->setEntityId((int) $this->companyRepository->get()->getId());
         yield MenuItem::linkTo(UserCrudController::class, 'Membres et comptes', 'fa fa-users');
         yield MenuItem::linkTo(ShowCrudController::class, 'Spectacles', 'fa fa-masks-theater');
+        yield MenuItem::linkTo(WorkshopCrudController::class, 'Ateliers', 'fa fa-chalkboard-user')
+            ->setAction(Action::EDIT)
+            ->setEntityId((int) $this->workshopRepository->get()->getId());
         yield MenuItem::section();
         yield MenuItem::linkToRoute('Voir le site', 'fa fa-arrow-up-right-from-square', 'app_home');
         yield MenuItem::linkToRoute('Mon mot de passe', 'fa fa-key', 'admin_password');

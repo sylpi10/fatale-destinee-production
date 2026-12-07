@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use PHPUnit\Framework\Attributes\DataProvider;
 use App\Entity\Performance;
 use App\Entity\Show;
+use App\Entity\ShowPartner;
 use App\Entity\ShowCredit;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -208,6 +209,31 @@ final class ShowControllerTest extends WebTestCase
         self::assertSelectorExists('#carousel-girouette.carousel-track[tabindex="0"]');
         self::assertSelectorTextContains('[data-action="carousel#next"][aria-controls="carousel-girouette"] .sr-only', 'Photo suivante');
         self::assertSelectorExists('[data-carousel-target="status"][aria-live="polite"]');
+    }
+
+    public function testThePartnerLogosAreShownWithTheirNameAndNothingWithoutPartners(): void
+    {
+        $this->persist((new Show())
+            ->setTitle('Girouette')
+            ->setSlug('girouette')
+            ->setPublished(true)
+            ->addPartner((new ShowPartner())->setName('Ville de Montpellier')->setLogo('montpellier.webp')->setPosition(2))
+            ->addPartner((new ShowPartner())->setName('Région Occitanie')->setLogo('occitanie.webp')->setPosition(1)));
+        // Reloaded from the database, as on a real visit, so the order comes from the positions.
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $this->client->request('GET', '/spectacles/girouette');
+        self::assertSelectorExists('.partners img[src="/uploads/spectacles/occitanie.webp"]');
+        // In the order chosen in the admin, named for screen readers.
+        self::assertSame(
+            ['Région Occitanie', 'Ville de Montpellier'],
+            $this->client->getCrawler()->filter('.partners img')->each(static fn ($img): ?string => $img->attr('alt')),
+        );
+
+        // No logo: no section, and no placeholder.
+        $this->client->request('GET', '/spectacles/qu-est-ce-que-je-fous-la');
+        self::assertSelectorNotExists('.partners');
+        self::assertSelectorTextNotContains('main', 'Logo');
     }
 
     public function testTheShowDescriptionComesFromItsTexts(): void

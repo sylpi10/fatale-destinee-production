@@ -246,20 +246,17 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 28px;
     margin: 0;
     padding: 0;
     list-style: none;
 
-    li {
-        display: grid;
-        place-items: center;
-        width: 72px;
-        height: 72px;
-        border: 1.5px dashed $ink-soft;
-        border-radius: 50%;
-        font-size: 0.75rem;
-        color: $ink-soft;
+    img {
+        display: block;
+        width: auto;
+        max-height: 80px;
+        height: 130px;
     }
 }
 

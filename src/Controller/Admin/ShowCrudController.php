@@ -145,6 +145,14 @@ final class ShowCrudController extends AbstractCrudController
             ->setHelp('Le carrousel de la page du spectacle, dans l’ordre d’envoi. Plusieurs photos possibles (Ctrl ou Maj pour en choisir plusieurs).')
             ->hideOnIndex();
 
+        yield FormField::addTab('Partenaires');
+        yield CollectionField::new('partners', 'Partenaires')
+            ->useEntryCrudForm(ShowPartnerCrudController::class)
+            ->allowAdd()
+            ->allowDelete()
+            ->setHelp('Leurs logos, en bas de la page du spectacle. Aucun partenaire : rien n’est affiché.')
+            ->hideOnIndex();
+
         yield FormField::addTab('Espace pro');
         foreach ([
             'pressKit' => 'Dossier de diffusion',

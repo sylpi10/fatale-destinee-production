@@ -132,12 +132,16 @@
         </div>
     </div>
 
-    <section class="section">
-        <h2 class="sr-only">Partenaires</h2>
-        <ul class="partners">
-            {% for i in 1..6 %}<li>Logo</li>{% endfor %}
-        </ul>
-    </section>
+    {% if show.partners is not empty %}
+        <section class="section">
+            <h2 class="sr-only">Partenaires</h2>
+            <ul class="partners">
+                {% for partner in show.partners %}
+                    <li><img {{ image_attrs('uploads/spectacles/' ~ partner.logo, '160px') }} alt="Logo du partenaire: {{ partner.name }}" loading="lazy"></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
     </div>
 
 {% endblock %}

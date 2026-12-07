@@ -224,6 +224,89 @@ final class ShowCrudControllerTest extends WebTestCase
         }
     }
 
+    public function testAdminAddsPartnersWhoseLogosAreShrunkAndConvertedToWebp(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser(['ROLE_ADMIN']));
+        $client->followRedirects();
+
+        $dir = sys_get_temp_dir().'/show-partners-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        // A large transparent PNG, as logos often come.
+        $logo = imagecreatetruecolor(1500, 500);
+        imagesavealpha($logo, true);
+        imagefill($logo, 0, 0, imagecolorallocatealpha($logo, 0, 0, 0, 127));
+        imagepng($logo, $dir.'/occitanie.png');
+        imagejpeg(imagecreatetruecolor(200, 100), $dir.'/ville.jpg');
+
+        $crawler = $client->request('GET', '/admin');
+        $crawler = $client->click($crawler->selectLink('Créer Spectacle')->link());
+        $form = $crawler->selectButton('Créer')->form([
+            'Show[title]' => 'Spectacle soutenu',
+            'Show[slug]' => 'spectacle-soutenu',
+            'Show[published]' => '1',
+        ]);
+        // What the "Ajouter" button of the collection adds in the browser.
+        $values = $form->getPhpValues();
+        $values['Show']['partners'] = [
+            ['name' => 'Région Occitanie', 'position' => '1'],
+            ['name' => 'Ville de Montpellier', 'position' => '2'],
+        ];
+        $files = $form->getPhpFiles();
+        foreach (['occitanie.png' => 'image/png', 'ville.jpg' => 'image/jpeg'] as $name => $type) {
+            $files['Show']['partners'][] = ['logo' => ['file' => ['name' => $name, 'type' => $type, 'tmp_name' => $dir.'/'.$name, 'error' => \UPLOAD_ERR_OK, 'size' => filesize($dir.'/'.$name)]]];
+        }
+        $client->request('POST', $form->getUri(), $values, $files);
+        self::assertResponseIsSuccessful();
+
+        $show = static::getContainer()->get(ShowRepository::class)->findOneBy(['slug' => 'spectacle-soutenu']);
+        self::assertInstanceOf(Show::class, $show);
+        $uploadDir = static::getContainer()->getParameter('kernel.project_dir').'/public/uploads/spectacles/';
+        $logos = $show->getPartners()->map(static fn ($partner): string => (string) $partner->getLogo())->toArray();
+
+        try {
+            self::assertCount(2, $logos);
+            [$occitanie, $ville] = $logos;
+            // Shrunk to 600 px, transparency kept; a small logo keeps its size.
+            self::assertSame([600, 200, IMAGETYPE_WEBP], \array_slice(getimagesize($uploadDir.$occitanie), 0, 3));
+            self::assertSame(127, imagecolorat(imagecreatefromwebp($uploadDir.$occitanie), 0, 0) >> 24 & 0x7F);
+            self::assertSame([200, 100, IMAGETYPE_WEBP], \array_slice(getimagesize($uploadDir.$ville), 0, 3));
+
+            $crawler = $client->request('GET', '/spectacles/spectacle-soutenu');
+            self::assertSame(
+                ['Région Occitanie', 'Ville de Montpellier'],
+                $crawler->filter('.partners img')->each(static fn ($img): ?string => $img->attr('alt')),
+            );
+        } finally {
+            foreach ($logos as $file) {
+                @unlink($uploadDir.$file);
+            }
+            array_map('unlink', glob($dir.'/*'));
+            rmdir($dir);
+        }
+    }
+
+    public function testAPartnerNeedsANameAndALogo(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser(['ROLE_ADMIN']));
+        $client->followRedirects();
+
+        $crawler = $client->request('GET', '/admin');
+        $crawler = $client->click($crawler->selectLink('Créer Spectacle')->link());
+        $form = $crawler->selectButton('Créer')->form([
+            'Show[title]' => 'Spectacle sans logo',
+            'Show[slug]' => 'spectacle-sans-logo',
+        ]);
+        $values = $form->getPhpValues();
+        $values['Show']['partners'] = [['name' => '', 'position' => '1']];
+        $client->request('POST', $form->getUri(), $values, $form->getPhpFiles());
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Choisissez le logo du partenaire.');
+        self::assertNull(static::getContainer()->get(ShowRepository::class)->findOneBy(['slug' => 'spectacle-sans-logo']));
+    }
+
     public function testAdminEditsTheCompanyAndAMember(): void
     {
         $client = static::createClient();
