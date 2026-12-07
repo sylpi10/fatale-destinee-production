@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Photos communication – {{ show.title }} – {{ parent() }}{% endblock %}
+
+{% block description %}Photos de {{ show.title }} en pleine qualité, à télécharger pour la communication des programmateurs et programmatrices.{% endblock %}
+
+{% block body %}
+    <twig:PageTitle title="Photos communication" subtitle="{{ show.title }}" />
+
+    <p class="pro-back"><a href="{{ path('app_show', {slug: show.slug}) }}">‹ Retour au spectacle</a></p>
+
+    {# Each photo in medium size, with a button that downloads the original file (full quality, for print). #}
+    <ul class="press-photos">
+        {% for photo in show.pressPhotos %}
+            {% set details = file_details('uploads/spectacles/' ~ photo) %}
+            <li>
+                <img {{ image_attrs('uploads/spectacles/' ~ photo, '(min-width: 960px) 340px, (min-width: 600px) 45vw, 100vw') }} alt="{{ show.title }} – photo communication {{ loop.index }}" loading="lazy">
+                <div class="press-photos__footer">
+                    <span class="press-photos__details">{{ details }}</span>
+                    <a class="download-button" href="{{ asset('uploads/spectacles/' ~ photo) }}" download="{{ photo|download_name }}">
+                        {{ include('show/_download_icon.svg.twig') }}
+                        <span class="sr-only">Télécharger la photo {{ loop.index }} ({{ details }})</span>
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}

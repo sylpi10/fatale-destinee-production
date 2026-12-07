@@ -76,12 +76,17 @@
             {% if show.proDocuments is not empty or show.pressPhotos is not empty %}
                 <h2 class="label frame frame--ink">Espace pro</h2>
                 <ul class="pro-links">
-                    {% for label, file in show.proDocuments %}
-                        <li><a href="{{ asset('uploads/spectacles/' ~ file) }}" download>{{ label }}</a></li>
+                    {# A PDF opens in a reading page; a ZIP can't be read there, it is downloaded. #}
+                    {% for key, document in show.proDocuments %}
+                        {% if document.file|lower ends with '.pdf' %}
+                            <li><a href="{{ path('app_show_document', {slug: show.slug, document: key}) }}">{{ document.label }}</a></li>
+                        {% else %}
+                            <li><a href="{{ asset('uploads/spectacles/' ~ document.file) }}" download="{{ document.file|download_name }}">{{ document.label }}</a></li>
+                        {% endif %}
                     {% endfor %}
-                    {% for file in show.pressPhotos %}
-                        <li><a href="{{ asset('uploads/spectacles/' ~ file) }}" download>Photo communication{{ show.pressPhotos|length > 1 ? ' ' ~ loop.index }}</a></li>
-                    {% endfor %}
+                    {% if show.pressPhotos is not empty %}
+                        <li><a href="{{ path('app_show_press_photos', {slug: show.slug}) }}">Photos communication</a></li>
+                    {% endif %}
                 </ul>
             {% endif %}
 

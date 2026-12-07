@@ -161,7 +161,8 @@ final class ShowCrudControllerTest extends WebTestCase
 
             $client->request('GET', '/spectacles/spectacle-filme');
             self::assertSelectorExists(\sprintf('.teaser video[src$="/uploads/spectacles/%s"]', $show->getTeaserFile()));
-            self::assertSelectorCount(2, '.pro-links a[download]');
+            $client->request('GET', '/spectacles/spectacle-filme/photos-communication');
+            self::assertSelectorCount(2, '.press-photos a.download-button[download]');
         } finally {
             foreach (array_filter($stored) as $file) {
                 @unlink($uploadDir.$file);

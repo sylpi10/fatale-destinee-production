@@ -94,10 +94,72 @@ final class ShowControllerTest extends WebTestCase
 
         self::assertSelectorExists('.teaser video[src="/uploads/spectacles/girouette-teaser.mp4"]');
         self::assertSelectorNotExists('.teaser iframe');
+        // One link to the page of the photos, not one link per photo.
         self::assertSame(
-            [['Photo communication 1', '/uploads/spectacles/girouette-1.jpg'], ['Photo communication 2', '/uploads/spectacles/girouette-2.jpg']],
-            $this->client->getCrawler()->filter('.pro-links a[download]')->each(static fn ($a): array => [$a->text(), $a->attr('href')]),
+            [['Photos communication', '/spectacles/girouette/photos-communication']],
+            $this->client->getCrawler()->filter('.pro-links a')->each(static fn ($a): array => [$a->text(), $a->attr('href')]),
         );
+    }
+
+    public function testThePressPhotosPageOffersEachOriginalToDownload(): void
+    {
+        $this->persist((new Show())
+            ->setTitle('Girouette')
+            ->setSlug('girouette')
+            ->setPublished(true)
+            ->setPressPhotos(['girouette-credit-photo-marc-0cd73c8a5096486563ec741e0d2a9e85ad97eea7.jpg', 'girouette-2.jpg']));
+
+        $this->client->request('GET', '/spectacles/girouette');
+        $this->client->clickLink('Photos communication');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Photos communication');
+        self::assertSelectorCount(2, '.press-photos img');
+        // The original file, named without the upload hash so the photographer's credit stays.
+        self::assertSame(
+            [
+                ['/uploads/spectacles/girouette-credit-photo-marc-0cd73c8a5096486563ec741e0d2a9e85ad97eea7.jpg', 'girouette-credit-photo-marc.jpg'],
+                ['/uploads/spectacles/girouette-2.jpg', 'girouette-2.jpg'],
+            ],
+            $this->client->getCrawler()->filter('.press-photos a.download-button')->each(static fn ($a): array => [$a->attr('href'), $a->attr('download')]),
+        );
+        self::assertSelectorTextContains('.press-photos li:first-child .sr-only', 'Télécharger la photo 1');
+        self::assertSelectorExists('.pro-back a[href="/spectacles/girouette"]');
+    }
+
+    public function testThePressPhotosPageIsNotFoundWithoutPhotos(): void
+    {
+        $this->client->request('GET', '/spectacles/qu-est-ce-que-je-fous-la/photos-communication');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAPdfDocumentOpensInAReadingPageWithADownloadButton(): void
+    {
+        $this->persist((new Show())
+            ->setTitle('Girouette')
+            ->setSlug('girouette')
+            ->setPublished(true)
+            ->setPressKit('dossier-girouette-730b332deb4cee0760581dee8102196d510a4ef7.pdf')
+            ->setTechnicalRider('fiche-girouette.zip'));
+
+        $this->client->request('GET', '/spectacles/girouette');
+        self::assertSame(
+            [['Dossier de diffusion', '/spectacles/girouette/dossier-de-diffusion', null], ['Fiche technique', '/uploads/spectacles/fiche-girouette.zip', 'fiche-girouette.zip']],
+            $this->client->getCrawler()->filter('.pro-links a')->each(static fn ($a): array => [$a->text(), $a->attr('href'), $a->attr('download')]),
+        );
+
+        $this->client->clickLink('Dossier de diffusion');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('h1', 'Dossier de diffusion');
+        self::assertSelectorExists('object.document-viewer[type="application/pdf"][data="/uploads/spectacles/dossier-girouette-730b332deb4cee0760581dee8102196d510a4ef7.pdf#view=FitH"]');
+        self::assertSelectorExists('.document-bar a.download-button[href="/uploads/spectacles/dossier-girouette-730b332deb4cee0760581dee8102196d510a4ef7.pdf"][download="dossier-girouette.pdf"]');
+        self::assertSelectorTextContains('.document-bar a.download-button', 'Télécharger');
+
+        // No file for this document, or an unknown document.
+        $this->client->request('GET', '/spectacles/girouette/fiche-technique-gradins');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', '/spectacles/girouette/autre-chose');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testATeaserLinkIsEmbedded(): void

@@ -468,18 +468,40 @@ class Show
         return $this;
     }
 
+    /** Documents of the "Espace pro": key in the URL => label. */
+    public const array PRO_DOCUMENT_LABELS = [
+        'dossier-de-diffusion' => 'Dossier de diffusion',
+        'fiche-technique' => 'Fiche technique',
+        'fiche-technique-gradins' => 'Fiche technique gradins',
+    ];
+
     /**
-     * Documents of the "Espace pro" that have a file, label => file name.
+     * Documents of the "Espace pro" that have a file, by key in the URL.
      *
-     * @return array<string, string>
+     * @return array<string, array{label: string, file: string}>
      */
     public function getProDocuments(): array
     {
-        return array_filter([
-            'Dossier de diffusion' => $this->pressKit,
-            'Fiche technique' => $this->technicalRider,
-            'Fiche technique gradins' => $this->standsTechnicalRider,
-        ]);
+        $documents = [];
+        foreach ([
+            'dossier-de-diffusion' => $this->pressKit,
+            'fiche-technique' => $this->technicalRider,
+            'fiche-technique-gradins' => $this->standsTechnicalRider,
+        ] as $key => $file) {
+            if (null !== $file && '' !== $file) {
+                $documents[$key] = ['label' => self::PRO_DOCUMENT_LABELS[$key], 'file' => $file];
+            }
+        }
+
+        return $documents;
+    }
+
+    /**
+     * @return array{label: string, file: string}|null
+     */
+    public function getProDocument(string $key): ?array
+    {
+        return $this->getProDocuments()[$key] ?? null;
     }
 
     /**

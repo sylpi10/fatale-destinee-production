@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ document.label }} – {{ show.title }} – {{ parent() }}{% endblock %}
+
+{% block description %}{{ document.label }} de {{ show.title }}, spectacle de Fatale Destinée Production, à lire en ligne ou à télécharger.{% endblock %}
+
+{% block body %}
+    {% set url = asset('uploads/spectacles/' ~ document.file) %}
+    {% set is_pdf = document.file|lower ends with '.pdf' %}
+
+    <twig:PageTitle title="{{ document.label }}" subtitle="{{ show.title }}" />
+
+    <p class="pro-back"><a href="{{ path('app_show', {slug: show.slug}) }}">‹ Retour au spectacle</a></p>
+
+    {# Stays at the top of the screen while the reader scrolls. #}
+    <div class="document-bar">
+        <a class="download-button download-button--labelled" href="{{ url }}" download="{{ document.file|download_name }}">
+            {{ include('show/_download_icon.svg.twig') }}
+            <span>Télécharger</span>
+        </a>
+        <span class="document-bar__details">{{ file_details('uploads/spectacles/' ~ document.file) }}</span>
+    </div>
+
+    {% if is_pdf %}
+        {# The browser's own PDF reader. Where there is none (Chrome on Android), the text inside is shown instead. #}
+        <object class="document-viewer frame" data="{{ url }}#view=FitH" type="application/pdf" aria-label="{{ document.label }} – {{ show.title }}">
+            <p class="document-viewer__fallback">
+                Ce navigateur n’affiche pas les PDF dans la page.
+                <a href="{{ url }}" target="_blank" rel="noopener">Ouvrir le document</a> ou le télécharger avec le bouton ci-dessus.
+            </p>
+        </object>
+    {% endif %}
+{% endblock %}
