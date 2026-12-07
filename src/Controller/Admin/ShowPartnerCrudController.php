@@ -34,6 +34,7 @@ final class ShowPartnerCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield TextField::new('name', 'Nom du partenaire')
+            ->setColumns(10)
             ->setHelp('Ex. : Région Occitanie. Lu à la place du logo par les lecteurs d’écran et Google (texte alternatif).');
         yield ImageField::new('logo', 'Logo')
             ->setBasePath(ShowCrudController::UPLOAD_PATH)

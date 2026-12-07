@@ -226,7 +226,7 @@ final class ShowControllerTest extends WebTestCase
         self::assertSelectorExists('.partners img[src="/uploads/spectacles/occitanie.webp"]');
         // In the order chosen in the admin, named for screen readers.
         self::assertSame(
-            ['Région Occitanie', 'Ville de Montpellier'],
+            ['Logo du partenaire: Région Occitanie', 'Logo du partenaire: Ville de Montpellier'],
             $this->client->getCrawler()->filter('.partners img')->each(static fn ($img): ?string => $img->attr('alt')),
         );
 
