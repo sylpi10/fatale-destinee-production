@@ -14,7 +14,11 @@
         <ul class="agenda">
             {% for performance in performances %}
                 <li class="agenda-row">
-                    <span class="agenda-row-date">{{ performance.date|format_date(pattern: 'd MMM y') }}</span>
+                    <time class="date-leaf" datetime="{{ performance.date|date('Y-m-d') }}">
+                        <span class="date-leaf__month">{{ performance.date|format_date(pattern: 'MMM')|trim('.') }}</span>
+                        <span class="date-leaf__day">{{ performance.date|date('j') }}</span>
+                        <span class="date-leaf__year">{{ performance.date|date('Y') }}</span>
+                    </time>
                     <a class="agenda-row-show agenda-row-show--{{ performance.show.member.username|default('') }}"
                         href="{{ path('app_show', {slug: performance.show.slug}) }}">{{ performance.show.title }}</a>
                     <span class="agenda-row-place">{{ performance.place }}</span>

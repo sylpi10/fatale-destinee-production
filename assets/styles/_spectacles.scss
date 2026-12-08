@@ -321,12 +321,80 @@
     list-style: none;
 
     li {
-        padding: 6px 0;
-        border-bottom: 1px solid rgba(20, 20, 20, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px dashed rgba(20, 20, 20, 0.25);
+
+        &:last-child {
+            border-bottom: 0;
+        }
     }
 
-    strong {
+    &__info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__place {
+        font-family: $font-menu;
+        font-weight: 500;
         text-transform: uppercase;
+        letter-spacing: 0.03em;
+        line-height: 1.2;
+    }
+
+    &__event {
+        font-style: italic;
+        font-size: 0.92rem;
+        color: $ink-soft;
+        line-height: 1.35;
+    }
+}
+
+// Tear-off calendar leaf, slightly tilted like it was pinned by hand.
+.date-leaf {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 54px;
+    background: #fff;
+    border: 1.5px solid $ink;
+    box-shadow: 2px 2px 0 rgba(20, 20, 20, 0.15);
+    text-align: center;
+    line-height: 1;
+    transform: rotate(-2deg);
+
+    li:nth-child(even) & {
+        transform: rotate(1.5deg);
+    }
+
+    &__month {
+        align-self: stretch;
+        padding: 3px 0 2px;
+        background: $red;
+        color: $paper;
+        font-family: $font-menu;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    &__day {
+        padding-top: 4px;
+        font-family: $font-title;
+        font-size: 1.3rem;
+    }
+
+    &__year {
+        padding-bottom: 4px;
+        font-family: $font-menu;
+        font-size: 0.65rem;
+        color: $ink-soft;
     }
 }
 

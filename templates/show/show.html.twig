@@ -107,8 +107,15 @@
                 <ul class="played-dates">
                     {% for performance in past_performances %}
                         <li>
-                            <strong>{{ performance.date|format_date(pattern: 'd MMM y') }}</strong>
-                            – {{ performance.place }}{% if performance.event %}<br>{{ performance.event }}{% endif %}
+                            <time class="date-leaf" datetime="{{ performance.date|date('Y-m-d') }}">
+                                <span class="date-leaf__month">{{ performance.date|format_date(pattern: 'MMM')|trim('.') }}</span>
+                                <span class="date-leaf__day">{{ performance.date|date('j') }}</span>
+                                <span class="date-leaf__year">{{ performance.date|date('Y') }}</span>
+                            </time>
+                            <div class="played-dates__info">
+                                <span class="played-dates__place">{{ performance.place }}</span>
+                                {% if performance.event %}<span class="played-dates__event">{{ performance.event }}</span>{% endif %}
+                            </div>
                         </li>
                     {% endfor %}
                 </ul>
