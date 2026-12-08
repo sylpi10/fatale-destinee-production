@@ -275,8 +275,8 @@ final class ShowCrudControllerTest extends WebTestCase
 
             $crawler = $client->request('GET', '/spectacles/spectacle-soutenu');
             self::assertSame(
-                ['Logo du partenaire: Région Occitanie', 'Logo du partenaire: Ville de Montpellier'],
-                $crawler->filter('.partners img')->each(static fn ($img): ?string => $img->attr('alt')),
+                ['Région Occitanie', 'Ville de Montpellier'],
+                $crawler->filter('.partners figure figcaption')->each(static fn ($caption): string => $caption->text()),
             );
         } finally {
             foreach ($logos as $file) {

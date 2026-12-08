@@ -8,7 +8,7 @@
     {# Sketch 2: an image (the logo by default) and the presentation of the company. #}
     <section class="section company-intro">
         {% if company.image %}
-            <img {{ image_attrs('uploads/compagnie/' ~ company.image, '(min-width: 1220px) 450px, (min-width: 960px) 40vw, 100vw') }} alt="{{ company.imageAlt }}" fetchpriority="high">
+             <img {{ site_image_attrs('logo', 'min(50vh, 54vw, 420px)') }} alt="Fatale Destinée Production" fetchpriority="high">
         {% else %}
             <img {{ site_image_attrs('logo', '(min-width: 1220px) 450px, (min-width: 960px) 40vw, 100vw') }} alt="">
         {% endif %}

@@ -148,7 +148,13 @@
             <h2 class="sr-only">Partenaires</h2>
             <ul class="partners">
                 {% for partner in show.partners %}
-                    <li><img {{ image_attrs('uploads/spectacles/' ~ partner.logo, '160px') }} alt="Logo du partenaire: {{ partner.name }}" loading="lazy"></li>
+                    <li>
+                        {# The caption names the partner: alt="" so it isn't read twice. #}
+                        <figure class="partner">
+                            <img {{ image_attrs('uploads/spectacles/' ~ partner.logo, '160px') }} alt="" loading="lazy">
+                            <figcaption>{{ partner.name }}</figcaption>
+                        </figure>
+                    </li>
                 {% endfor %}
             </ul>
         </section>

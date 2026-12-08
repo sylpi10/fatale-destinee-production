@@ -286,11 +286,11 @@ final class ShowControllerTest extends WebTestCase
         static::getContainer()->get(EntityManagerInterface::class)->clear();
 
         $this->client->request('GET', '/spectacles/girouette');
-        self::assertSelectorExists('.partners img[src="/uploads/spectacles/occitanie.webp"]');
+        self::assertSelectorExists('.partners figure img[src="/uploads/spectacles/occitanie.webp"][alt=""]');
         // In the order chosen in the admin, named for screen readers.
         self::assertSame(
-            ['Logo du partenaire: Région Occitanie', 'Logo du partenaire: Ville de Montpellier'],
-            $this->client->getCrawler()->filter('.partners img')->each(static fn ($img): ?string => $img->attr('alt')),
+            ['Région Occitanie', 'Ville de Montpellier'],
+            $this->client->getCrawler()->filter('.partners figure figcaption')->each(static fn ($caption): string => $caption->text()),
         );
 
         // No logo: no section, and no placeholder.
