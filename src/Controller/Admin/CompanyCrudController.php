@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Company;
-use App\Image\WebpConverter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
@@ -22,12 +20,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
  */
 final class CompanyCrudController extends AbstractCrudController
 {
+    /** Portraits of the members (see UserCrudController). */
     public const string UPLOAD_PATH = 'uploads/compagnie';
-
-    public function __construct(
-        private readonly WebpConverter $webpConverter,
-    ) {
-    }
 
     public static function getEntityFqcn(): string
     {
@@ -60,15 +54,6 @@ final class CompanyCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield ImageField::new('image', 'Image')
-            ->setBasePath(self::UPLOAD_PATH)
-            ->setUploadDir('public/'.self::UPLOAD_PATH)
-            ->setUploadedFileNamePattern('[slug]-[randomhash].webp')
-            ->setFormTypeOption('upload_new', $this->webpConverter)
-            ->mimeTypes('image/jpeg,image/png,image/gif,image/webp', 'JPEG, PNG, GIF ou WebP uniquement.')
-            ->setHelp('À côté du texte de présentation. Vide : le logo.');
-        yield TextField::new('imageAlt', 'Description de l’image')
-            ->setHelp('Ce que montre l’image, pour les malvoyants et Google (texte alternatif). Vide : image décorative, ignorée par les lecteurs d’écran.');
         yield TextareaField::new('presentation', 'Présentation')
             ->setNumOfRows(14)
             ->setHelp('Séparer les paragraphes par une ligne vide.');

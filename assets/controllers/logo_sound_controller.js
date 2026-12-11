@@ -1,9 +1,9 @@
 import { Controller } from '@hotwired/stimulus';
 
 /**
- * Clicking the logo makes it complain ("Aïe !", "Touche pas à mon chapeau !"…), in turn.
- * Plays the recorded sounds when "sounds" is set; until then, the browser speaks the
- * phrases with its own voice.
+ * Clicking the logo makes it complain ("Aïe !", "Touche pas à mon chapeau !"…).
+ * Plays one of the sounds uploaded in the admin, at random; without any, the browser
+ * speaks the phrases in turn with its own voice.
  */
 export default class extends Controller {
     static values = {
@@ -22,7 +22,9 @@ export default class extends Controller {
         this.element.classList.add('is-hit');
 
         if (this.soundsValue.length > 0) {
-            new Audio(this.soundsValue[this.index % this.soundsValue.length]).play();
+            this.audio?.pause();
+            this.audio = new Audio(this.soundsValue[Math.floor(Math.random() * this.soundsValue.length)]);
+            this.audio.play();
         } else if ('speechSynthesis' in window && this.phrasesValue.length > 0) {
             const utterance = new SpeechSynthesisUtterance(this.phrasesValue[this.index % this.phrasesValue.length]);
             utterance.lang = 'fr-FR';

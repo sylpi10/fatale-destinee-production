@@ -21,6 +21,7 @@
                     data-controller="logo-sound"
                     data-action="logo-sound#play"
                     data-logo-sound-phrases-value="{{ ['Aïe !', 'Touche pas à mon chapeau !', 'Ouille !', 'Hé ho, doucement !']|json_encode }}"
+                    data-logo-sound-sounds-value="{{ site_images().logoSounds|map(file => asset('uploads/site/' ~ file))|json_encode }}"
                 >
                     <img {{ site_image_attrs('logo', 'min(58vh, 70vw, 520px)') }} alt="Fatale Destinée Production" fetchpriority="high">
                 </button>

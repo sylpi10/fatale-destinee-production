@@ -57,8 +57,8 @@ final class CompanyControllerTest extends WebTestCase
         $client->request('GET', '/compagnie');
 
         self::assertResponseIsSuccessful();
-        // The logo stands in for the image of the company.
-        self::assertSelectorExists('.company-intro img[src*="logo-fdp"]');
+        // The logo of the site (none uploaded in the admin: the original one).
+        self::assertSelectorExists('.company-intro img[src*="logo-fdp"][alt="Fatale Destinée Production"]');
         self::assertSelectorNotExists('.members');
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\WorkshopRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -33,14 +35,16 @@ class Workshop
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $text = null;
 
-    /** File name in public/uploads/ateliers; the photo of public/images when empty. */
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $image = null;
+    /** @var Collection<int, WorkshopGalleryItem> */
+    #[ORM\OneToMany(targetEntity: WorkshopGalleryItem::class, mappedBy: 'workshop', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
+    #[Assert\Valid]
+    private Collection $gallery;
 
-    /** Alternative text of the image: what it shows, for screen readers and search engines. */
-    #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 255)]
-    private ?string $imageAlt = null;
+    public function __construct()
+    {
+        $this->gallery = new ArrayCollection();
+    }
 
     public function __toString(): string
     {
@@ -88,26 +92,30 @@ class Workshop
         return $this;
     }
 
-    public function getImage(): ?string
+
+    /**
+     * @return Collection<int, WorkshopGalleryItem>
+     */
+    public function getGallery(): Collection
     {
-        return $this->image;
+        return $this->gallery;
     }
 
-    public function setImage(?string $image): static
+    public function addGallery(WorkshopGalleryItem $item): static
     {
-        $this->image = $image;
+        if (!$this->gallery->contains($item)) {
+            $this->gallery->add($item);
+            $item->setWorkshop($this);
+        }
 
         return $this;
     }
 
-    public function getImageAlt(): ?string
+    public function removeGallery(WorkshopGalleryItem $item): static
     {
-        return $this->imageAlt;
-    }
-
-    public function setImageAlt(?string $imageAlt): static
-    {
-        $this->imageAlt = $imageAlt;
+        if ($this->gallery->removeElement($item) && $item->getWorkshop() === $this) {
+            $item->setWorkshop(null);
+        }
 
         return $this;
     }

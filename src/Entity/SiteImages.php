@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Images shared by the whole site (the logo and the two people of the home page),
- * and the presentation text of the home page.
+ * the sounds of the logo and the presentation text of the home page.
  * Only one row. An empty image keeps the one of assets/images.
  */
 #[ORM\Entity(repositoryClass: SiteImagesRepository::class)]
@@ -41,6 +41,13 @@ class SiteImages
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     private ?string $homeRightImageAlt = 'Angéline Delourme';
+
+    /** Sounds played at random when the logo of the home page is clicked; file names in public/uploads/site. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $logoSound1 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $logoSound2 = null;
 
     /** Under the logo and the menu of the home page; HTML from the admin's rich editor. */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -125,5 +132,39 @@ class SiteImages
         $this->homeIntro = $homeIntro;
 
         return $this;
+    }
+
+    public function getLogoSound1(): ?string
+    {
+        return $this->logoSound1;
+    }
+
+    public function setLogoSound1(?string $logoSound1): static
+    {
+        $this->logoSound1 = $logoSound1;
+
+        return $this;
+    }
+
+    public function getLogoSound2(): ?string
+    {
+        return $this->logoSound2;
+    }
+
+    public function setLogoSound2(?string $logoSound2): static
+    {
+        $this->logoSound2 = $logoSound2;
+
+        return $this;
+    }
+
+    /**
+     * The sounds uploaded, without the empty ones.
+     *
+     * @return list<string>
+     */
+    public function getLogoSounds(): array
+    {
+        return array_values(array_filter([$this->logoSound1, $this->logoSound2]));
     }
 }

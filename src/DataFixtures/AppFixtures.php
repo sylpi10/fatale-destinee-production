@@ -108,7 +108,7 @@ final class AppFixtures extends Fixture
             ->setGenre('Clown')
             ->setImage($this->copy('spectacles', 'angeline-solo.webp')));
 
-        // Text of the previous site; no photo: the page shows images/atelier.webp.
+        // Text of the previous site; the gallery is filled in the admin.
         $manager->persist((new Workshop())
             ->setSubtitle('du Maréchal Fraîcheur')
             ->setText(<<<'TXT'

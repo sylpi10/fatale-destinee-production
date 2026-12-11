@@ -77,6 +77,57 @@ final class SiteImagesCrudControllerTest extends WebTestCase
         }
     }
 
+    public function testAdminUploadsTheSoundsOfTheLogo(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createAdmin());
+        $client->followRedirects();
+
+        // Two short silent WAV files (8 kHz, 8 bits, mono).
+        $dir = sys_get_temp_dir().'/logo-sounds-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $samples = str_repeat("\x80", 800);
+        $wav = 'RIFF'.pack('V', 36 + \strlen($samples)).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 8000, 8000, 1, 8).'data'.pack('V', \strlen($samples)).$samples;
+        file_put_contents($dir.'/aie.wav', $wav);
+        file_put_contents($dir.'/ouille.wav', $wav);
+
+        // Before: the browser speaks the phrases, no sound file.
+        $client->request('GET', '/');
+        self::assertSelectorExists('[data-controller="logo-sound"][data-logo-sound-sounds-value="[]"]');
+
+        $crawler = $client->request('GET', '/admin');
+        $crawler = $client->click($crawler->selectLink('Accueil et images')->link());
+        $form = $crawler->selectButton('Sauvegarder et modifier')->form();
+        $form['SiteImages[logoSound1][file]']->upload($dir.'/aie.wav');
+        $form['SiteImages[logoSound2][file]']->upload($dir.'/ouille.wav');
+        $client->submit($form);
+        self::assertResponseIsSuccessful();
+
+        $images = static::getContainer()->get(SiteImagesRepository::class)->get();
+        $uploadDir = static::getContainer()->getParameter('kernel.project_dir').'/public/uploads/site/';
+        $sounds = $images->getLogoSounds();
+
+        try {
+            self::assertCount(2, $sounds);
+            foreach ($sounds as $sound) {
+                self::assertFileExists($uploadDir.$sound);
+            }
+
+            // Both handed to the logo, which plays one of them at random.
+            $crawler = $client->request('GET', '/');
+            self::assertSame(
+                array_map(static fn (string $sound): string => '/uploads/site/'.$sound, $sounds),
+                json_decode((string) $crawler->filter('[data-controller="logo-sound"]')->attr('data-logo-sound-sounds-value'), true),
+            );
+        } finally {
+            foreach ($sounds as $sound) {
+                @unlink($uploadDir.$sound);
+            }
+            array_map('unlink', glob($dir.'/*'));
+            rmdir($dir);
+        }
+    }
+
     private function createAdmin(): User
     {
         $user = (new User())->setUsername('admin-site-images')->setRoles(['ROLE_ADMIN']);

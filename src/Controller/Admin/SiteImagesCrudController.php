@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FileField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
@@ -59,6 +60,11 @@ final class SiteImagesCrudController extends AbstractCrudController
         yield $this->imageField('logo', 'Logo', 1024)
             ->setHelp('Au centre de la page d’accueil et en haut à gauche des autres pages. PNG transparent conseillé, carré. Vide : le logo d’origine.');
 
+        yield FormField::addFieldset('Sons du logo')
+            ->setHelp('Au clic sur le logo de la page d’accueil (« Aïe ! »…), l’un des deux est joué au hasard. Un seul suffit. Aucun : le navigateur lit les phrases avec sa voix.');
+        yield $this->soundField('logoSound1', 'Son 1');
+        yield $this->soundField('logoSound2', 'Son 2');
+
         yield FormField::addFieldset('Page d’accueil')
             ->setHelp('Les deux personnes de chaque côté du logo. Images en hauteur (2 × 3), détourées sur fond transparent (PNG). Vide : l’image d’origine.');
         yield $this->imageField('homeLeftImage', 'Image de gauche', 1600);
@@ -70,6 +76,17 @@ final class SiteImagesCrudController extends AbstractCrudController
         yield TextEditorField::new('homeIntro', 'Texte de présentation')
             ->setNumOfRows(6)
             ->setHelp('Sous le menu de la page d’accueil, avant le bas de page. Laisser une ligne vide entre deux paragraphes. Vide : pas de texte.');
+    }
+
+    private function soundField(string $property, string $label): FileField
+    {
+        return FileField::new($property, $label)
+            ->setBasePath(self::UPLOAD_PATH)
+            ->setUploadDir('public/'.self::UPLOAD_PATH)
+            ->setUploadedFileNamePattern('[slug]-[randomhash].[extension]')
+            ->mimeTypes('audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/webm', 'MP3, OGG, WAV, M4A ou WebM uniquement.')
+            ->maxSize('5M')
+            ->setHelp('MP3 de préférence (lu partout), court, 5 Mo maximum.');
     }
 
     private function imageField(string $property, string $label, int $maxSize): ImageField
