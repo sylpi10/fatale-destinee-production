@@ -14,26 +14,27 @@
         <p><a class="button" href="{{ path('app_contact') }}">S'inscrire</a></p>
     </section>
 
-    {% if workshop.gallery is not empty %}
-        <section class="section">
-            <h2 class="sr-only">Galerie</h2>
-            <ul class="workshop-gallery">
-                {% for item in workshop.gallery %}
-                    <li>
-                        <figure>
-                            <div class="frame">
-                                <img {{ image_attrs('uploads/ateliers/' ~ item.image, '(min-width: 960px) 360px, (min-width: 600px) 50vw, 100vw') }} alt="{{ item.title }}{{ item.author ? ', ' ~ item.author }}" loading="lazy">
-                            </div>
-                            <figcaption>
-                                <span class="workshop-gallery__title">{{ item.title }}</span>
-                                {% if item.author or item.place %}
-                                    <span class="workshop-gallery__meta">{{ [item.author, item.place]|filter(v => v)|join(' · ') }}</span>
-                                {% endif %}
-                            </figcaption>
-                        </figure>
-                    </li>
-                {% endfor %}
-            </ul>
+
+    {% if workshop.galleries %}
+    <div class="galeries-wrapper">
+    {# One block per gallery: its title, author and place, then its photos in a carousel, like the photos of a show. #}
+    {% for gallery in workshop.galleries|filter(gallery => gallery.images is not empty) %}
+        <section class="section workshop-gallery" aria-labelledby="galerie-{{ gallery.id }}">
+            <header class="workshop-gallery__header">
+                <h2 id="galerie-{{ gallery.id }}" class="workshop-gallery__title">{{ gallery.title }}</h2>
+                {% set details = [gallery.author, gallery.place, gallery.date ? gallery.date|format_date('long')]|filter(v => v) %}
+                {% if details is not empty %}
+                    <p class="workshop-gallery__meta">{{ details|join(' · ') }}</p>
+                {% endif %}
+            </header>
+            <twig:Carousel
+                :photos="gallery.images|map(image => 'uploads/ateliers/' ~ image)"
+                :id="'carousel-galerie-' ~ gallery.id"
+                :label="'Photos – ' ~ gallery.title"
+                :alt="gallery.title"
+            />
         </section>
+    {% endfor %}
+    </div>
     {% endif %}
 {% endblock %}

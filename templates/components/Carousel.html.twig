@@ -1,0 +1,29 @@
+{#
+ # Photos scrolling sideways, with arrows and a full-screen button (carousel_controller.js).
+ # photos: paths under public/; id: unique on the page; label: name of the region;
+ # alt: start of the alt of each photo ("Girouette – photo 2 sur 5").
+ #}
+{% props photos, id, label, alt, sizes = '(min-width: 1220px) 560px, (min-width: 960px) 50vw, 100vw' %}
+{# A region named "carrousel" for screen readers; the arrows say which photo is shown. #}
+<div {{ attributes.defaults({class: 'carousel frame'}) }} data-controller="carousel" data-action="keydown.esc@window->carousel#exitFullscreen fullscreenchange@document->carousel#fullscreenChanged" role="region" aria-roledescription="carrousel" aria-label="{{ label }}">
+    <ul id="{{ id }}" class="carousel-track" data-carousel-target="track" data-action="scroll->carousel#update" tabindex="0" aria-label="Photos, à faire défiler avec les flèches du clavier">
+        {% for photo in photos %}
+            <li role="group" aria-roledescription="photo" aria-label="{{ loop.index }} sur {{ loop.length }}">
+                <img {{ image_attrs(photo, sizes) }} alt="{{ alt }} – photo {{ loop.index }} sur {{ loop.length }}" loading="lazy">
+            </li>
+        {% endfor %}
+    </ul>
+    <button type="button" class="carousel-fullscreen" data-action="carousel#toggleFullscreen" data-carousel-target="fullscreenButton" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span class="sr-only">Voir en plein écran</span>
+    </button>
+    {% if photos|length > 1 %}
+        <button type="button" class="carousel-button carousel-button--prev" data-action="carousel#previous" aria-controls="{{ id }}">
+            <span aria-hidden="true">‹</span><span class="sr-only">Photo précédente</span>
+        </button>
+        <button type="button" class="carousel-button carousel-button--next" data-action="carousel#next" aria-controls="{{ id }}">
+            <span aria-hidden="true">›</span><span class="sr-only">Photo suivante</span>
+        </button>
+        <p class="sr-only" aria-live="polite" data-carousel-target="status"></p>
+    {% endif %}
+</div>

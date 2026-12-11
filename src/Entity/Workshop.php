@@ -35,15 +35,15 @@ class Workshop
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $text = null;
 
-    /** @var Collection<int, WorkshopGalleryItem> */
-    #[ORM\OneToMany(targetEntity: WorkshopGalleryItem::class, mappedBy: 'workshop', cascade: ['persist'], orphanRemoval: true)]
+    /** @var Collection<int, WorkshopGallery> */
+    #[ORM\OneToMany(targetEntity: WorkshopGallery::class, mappedBy: 'workshop', cascade: ['persist'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
     #[Assert\Valid]
-    private Collection $gallery;
+    private Collection $galleries;
 
     public function __construct()
     {
-        $this->gallery = new ArrayCollection();
+        $this->galleries = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -94,27 +94,27 @@ class Workshop
 
 
     /**
-     * @return Collection<int, WorkshopGalleryItem>
+     * @return Collection<int, WorkshopGallery>
      */
-    public function getGallery(): Collection
+    public function getGalleries(): Collection
     {
-        return $this->gallery;
+        return $this->galleries;
     }
 
-    public function addGallery(WorkshopGalleryItem $item): static
+    public function addGallery(WorkshopGallery $gallery): static
     {
-        if (!$this->gallery->contains($item)) {
-            $this->gallery->add($item);
-            $item->setWorkshop($this);
+        if (!$this->galleries->contains($gallery)) {
+            $this->galleries->add($gallery);
+            $gallery->setWorkshop($this);
         }
 
         return $this;
     }
 
-    public function removeGallery(WorkshopGalleryItem $item): static
+    public function removeGallery(WorkshopGallery $gallery): static
     {
-        if ($this->gallery->removeElement($item) && $item->getWorkshop() === $this) {
-            $item->setWorkshop(null);
+        if ($this->galleries->removeElement($gallery) && $gallery->getWorkshop() === $this) {
+            $gallery->setWorkshop(null);
         }
 
         return $this;

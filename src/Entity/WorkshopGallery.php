@@ -4,22 +4,23 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Repository\WorkshopGalleryItemRepository;
+use App\Repository\WorkshopGalleryRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A picture of the gallery of the Ateliers page, with its title, author and place.
+ * A gallery of the Ateliers page: its title, author and place, and its photos in a carousel.
  */
-#[ORM\Entity(repositoryClass: WorkshopGalleryItemRepository::class)]
-class WorkshopGalleryItem
+#[ORM\Entity(repositoryClass: WorkshopGalleryRepository::class)]
+class WorkshopGallery
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'gallery')]
+    #[ORM\ManyToOne(inversedBy: 'galleries')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Workshop $workshop = null;
 
@@ -36,10 +37,18 @@ class WorkshopGalleryItem
     #[Assert\Length(max: 150)]
     private ?string $place = null;
 
-    /** Converted to WebP, file name in public/uploads/ateliers. */
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Choisissez une image.')]
-    private ?string $image = null;
+    /** Optional: when the photos were taken, e.g. the day of the end-of-year show. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $date = null;
+
+    /**
+     * Converted to WebP, file names in public/uploads/ateliers, in the order they were sent.
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
+    #[Assert\Count(min: 1, minMessage: 'Choisissez au moins une image.')]
+    private array $images = [];
 
     #[ORM\Column]
     private int $position = 0;
@@ -102,14 +111,32 @@ class WorkshopGalleryItem
         return $this;
     }
 
-    public function getImage(): ?string
+    public function getDate(): ?\DateTimeImmutable
     {
-        return $this->image;
+        return $this->date;
     }
 
-    public function setImage(?string $image): static
+    public function setDate(?\DateTimeImmutable $date): static
     {
-        $this->image = $image;
+        $this->date = $date;
+
+        return $this;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getImages(): array
+    {
+        return $this->images;
+    }
+
+    /**
+     * @param list<string>|null $images null when the admin removes every image
+     */
+    public function setImages(?array $images): static
+    {
+        $this->images = array_values($images ?? []);
 
         return $this;
     }
