@@ -55,7 +55,7 @@
                     <twig:FlashMessages />
                     {% block body %}{% endblock %}
                 </main>
-                <twig:SiteFooter data-menu-inert />
+                {% block footer %}<twig:SiteFooter data-menu-inert />{% endblock %}
             </div>
         {% endblock %}
     </body>

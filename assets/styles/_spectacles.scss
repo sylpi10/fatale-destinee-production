@@ -617,28 +617,59 @@
     }
 }
 
+.page--document {
+    // Height of the bar, so its content is level with the MENU button.
+    --document-bar-height: 82px;
+    @media (max-width: $bp-mobile) {
+        --document-bar-height: 66px;
+    }
+    // Space between the document and the red line at the bottom of the screen.
+    --document-bottom-gap: 16px;
+
+    .page-content {
+        padding-bottom: calc(var(--felt-inset) + var(--document-bottom-gap));
+    }
+}
+
+// Scrolled up to the top of the screen, then the page stops: the reader fills the
+// rest of the screen exactly, so the page can't go past the end of the document.
 .document-bar {
     position: sticky;
-    top: calc(var(--felt-inset));
-    padding-top: 16px;
+    top: var(--felt-inset);
     z-index: 30;
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 16px;
-    padding: 16px 0 8px;
-    background: $paper;
+    height: var(--document-bar-height);
+    // Free space on the right for the MENU button, fixed at the same height.
+    padding-right: 120px;
+
+    .download-button {
+        flex-shrink: 0;
+    }
 
     &__details {
         font-size: 0.85rem;
         color: $ink-soft;
     }
+
+    @media (max-width: $bp-mobile) {
+        padding-right: 96px;
+
+        // No room next to MENU: the size is in the file anyway.
+        &__details {
+            display: none;
+        }
+    }
 }
 
 .document-viewer {
     display: block;
+    box-sizing: border-box;
     width: 100%;
-    min-height: 780px;
+    height: calc(100vh - 2 * var(--felt-inset) - var(--document-bar-height) - var(--document-bottom-gap));
+    height: calc(100dvh - 2 * var(--felt-inset) - var(--document-bar-height) - var(--document-bottom-gap));
+    min-height: 360px;
     padding: 8px;
     &__fallback {
         padding: 24px;

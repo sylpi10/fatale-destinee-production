@@ -4,6 +4,11 @@
 
 {% block description %}{{ document.label }} de {{ show.title }}, spectacle de Fatale Destinée Production, à lire en ligne ou à télécharger.{% endblock %}
 
+{% block page_class %}page--document{% endblock %}
+
+{# Reading page: the scroll stops at the end of the document, there is no footer to reach. #}
+{% block footer %}{% endblock %}
+
 {% block body %}
     {% set url = asset('uploads/spectacles/' ~ document.file) %}
     {% set is_pdf = document.file|lower ends with '.pdf' %}
@@ -12,7 +17,7 @@
 
     <p class="pro-back"><a href="{{ path('app_show', {slug: show.slug}) }}">‹ Retour au spectacle</a></p>
 
-    {# Stays at the top of the screen while the reader scrolls. #}
+    {# Stays at the top of the screen, level with the MENU button; the reader fills the screen below it. #}
     <div class="document-bar">
         <a class="download-button download-button--labelled" href="{{ url }}" download="{{ document.file|download_name }}">
             {{ include('show/_download_icon.svg.twig') }}

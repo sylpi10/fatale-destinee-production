@@ -160,6 +160,9 @@ final class ShowControllerTest extends WebTestCase
         self::assertSelectorExists('object.document-viewer[type="application/pdf"][data="/uploads/spectacles/dossier-girouette-730b332deb4cee0760581dee8102196d510a4ef7.pdf#view=FitH"]');
         self::assertSelectorExists('.document-bar a.download-button[href="/uploads/spectacles/dossier-girouette-730b332deb4cee0760581dee8102196d510a4ef7.pdf"][download="dossier-girouette.pdf"]');
         self::assertSelectorTextContains('.document-bar a.download-button', 'Télécharger');
+        // A reading page: the scroll ends with the document, not on the footer.
+        self::assertSelectorExists('.page--document');
+        self::assertSelectorNotExists('.site-footer');
 
         // No file for this document, or an unknown document.
         $this->client->request('GET', '/spectacles/girouette/fiche-technique-gradins');
