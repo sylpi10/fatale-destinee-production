@@ -153,7 +153,8 @@
             <h2 class="sr-only">Partenaires</h2>
             <ul class="partners">
                 {% for partner in show.partners %}
-                    <li class="partner{{ partner.logoBackground ? ' partner--backdrop' }}"{% if partner.logoBackground %} style="--partner-bg: {{ partner.logoBackground }}"{% endif %}>
+                    {# data-name: the name shown in a bubble on hover (screen readers get it from the alt). #}
+                    <li class="partner{{ partner.logoBackground ? ' partner--backdrop' }}" data-name="{{ partner.name }}"{% if partner.logoBackground %} style="--partner-bg: {{ partner.logoBackground }}"{% endif %}>
                         <img {{ image_attrs('uploads/spectacles/' ~ partner.logo, '160px') }} alt="{{ partner.name }}" loading="lazy">
                     </li>
                 {% endfor %}

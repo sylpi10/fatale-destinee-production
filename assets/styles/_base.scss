@@ -114,3 +114,25 @@ main[tabindex="-1"]:focus {
         color: $red;
     }
 }
+
+// Text from the admin's rich editor (Trix): one <div> per line, an empty
+// <div><br></div> for a blank line between two paragraphs.
+.rich-text {
+    ul,
+    ol,
+    blockquote {
+        margin: 0;
+    }
+    ul,
+    ol {
+        padding-left: 1.4em;
+    }
+    blockquote {
+        padding-left: 1em;
+        border-left: 3px solid currentColor;
+    }
+    a {
+        color: inherit;
+        text-decoration: underline;
+    }
+}

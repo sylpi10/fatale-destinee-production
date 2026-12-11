@@ -300,6 +300,8 @@ final class ShowControllerTest extends WebTestCase
 
         $this->client->request('GET', '/spectacles/girouette');
         self::assertSelectorExists('.partners img[src="/uploads/spectacles/occitanie.webp"][alt="Région Occitanie"]');
+        // The name comes up in a bubble on hover.
+        self::assertSelectorExists('.partner[data-name="Région Occitanie"]');
         // In the order chosen in the admin; no visible caption, the name is the alt text.
         self::assertSelectorNotExists('.partners figcaption');
         self::assertSame(

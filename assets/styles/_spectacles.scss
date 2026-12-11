@@ -212,28 +212,6 @@
             color: $red;
         }
 
-        // Text from the admin's rich editor (Trix): one <div> per line, an empty
-        // <div><br></div> for a blank line between two paragraphs.
-        .rich-text {
-            ul,
-            ol,
-            blockquote {
-                margin: 0;
-            }
-            ul,
-            ol {
-                padding-left: 1.4em;
-            }
-            blockquote {
-                padding-left: 1em;
-                border-left: 3px solid currentColor;
-            }
-            a {
-                color: inherit;
-                text-decoration: underline;
-            }
-        }
-
         .teaser-wrapper {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -311,6 +289,7 @@
     padding: 0;
     list-style: none;
     .partner {
+        position: relative;
         display: flex;
         width: fit-content;
         img {
@@ -324,6 +303,31 @@
             padding: 10px 16px;
             background: var(--partner-bg);
             border-radius: 4px;
+        }
+
+        // Name of the partner in a bubble above the logo, on hover.
+        &::after {
+            content: attr(data-name);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            z-index: 5;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: $ink;
+            color: $paper;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, 4px);
+            transition:
+                opacity 0.15s,
+                transform 0.15s;
+        }
+        &:hover::after {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
     }
 }

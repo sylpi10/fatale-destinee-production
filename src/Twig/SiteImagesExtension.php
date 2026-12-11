@@ -11,7 +11,7 @@ use Symfony\Component\Asset\Packages;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The logo and the home page people uploaded in the admin ("Images du site"),
+ * The logo and the home page people uploaded in the admin ("Accueil et images"),
  * or the images of assets/images while none is uploaded.
  */
 final class SiteImagesExtension

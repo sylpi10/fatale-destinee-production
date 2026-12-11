@@ -38,10 +38,11 @@ final class SiteImagesCrudControllerTest extends WebTestCase
         imagepng(imagecreatetruecolor(200, 300), $dir.'/droite.png');
 
         $crawler = $client->request('GET', '/admin');
-        $crawler = $client->click($crawler->selectLink('Images du site')->link());
+        $crawler = $client->click($crawler->selectLink('Accueil et images')->link());
         $form = $crawler->selectButton('Sauvegarder et modifier')->form([
             'SiteImages[homeLeftImageAlt]' => 'Teddy en clown',
             'SiteImages[homeRightImageAlt]' => 'Angéline en clown',
+            'SiteImages[homeIntro]' => '<div>Une compagnie de <strong>clown</strong>.</div>',
         ]);
         $form['SiteImages[logo][file]']->upload($dir.'/logo.png');
         $form['SiteImages[homeLeftImage][file]']->upload($dir.'/gauche.png');
@@ -62,6 +63,8 @@ final class SiteImagesCrudControllerTest extends WebTestCase
             self::assertSelectorExists(\sprintf('.home-logo img[src="/uploads/site/%s"][width="300"][height="300"]', $images->getLogo()));
             self::assertSelectorExists(\sprintf('.home-figure--left[src="/uploads/site/%s"][alt="Teddy en clown"]', $images->getHomeLeftImage()));
             self::assertSelectorExists(\sprintf('.home-figure--right[src="/uploads/site/%s"][alt="Angéline en clown"]', $images->getHomeRightImage()));
+            self::assertSelectorTextSame('.home-intro', 'Une compagnie de clown.');
+            self::assertSelectorTextSame('.home-intro strong', 'clown');
 
             $client->request('GET', '/compagnie');
             self::assertSelectorExists(\sprintf('.site-logo img[src="/uploads/site/%s"]', $images->getLogo()));

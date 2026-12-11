@@ -5,11 +5,12 @@
     {route: 'app_shows', label: 'Spectacles'},
     {route: 'app_agenda', label: 'Agenda'},
     {route: 'app_workshops', label: 'Ateliers'},
+    {route: 'app_contact', label: 'Contact'},
 ] %}
 
 {% block layout %}
     <div class="home">
-        {# Uploaded in the admin ("Images du site"), or the images of assets/images. #}
+        {# Uploaded in the admin ("Accueil et images"), or the images of assets/images. #}
         <img {{ site_image_attrs('home_left', '560px') }} class="home-figure home-figure--left" alt="{{ site_images().homeLeftImageAlt }}">
         <img {{ site_image_attrs('home_right', '560px') }} class="home-figure home-figure--right" alt="{{ site_images().homeRightImageAlt }}">
 
@@ -32,4 +33,12 @@
             </nav>
         </main>
     </div>
+    {# Edited in the admin ("Accueil et images"). #}
+    {% set intro = site_images().homeIntro %}
+    {% if intro|striptags|trim is not empty %}
+        <section class="home-intro rich-text" aria-label="La compagnie">
+            {{ intro|sanitize_html('app.rich_text') }}
+        </section>
+    {% endif %}
+    <twig:SiteFooter />
 {% endblock %}

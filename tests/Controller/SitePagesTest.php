@@ -165,15 +165,17 @@ final class SitePagesTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('h1 button[data-controller="logo-sound"] img[alt="Fatale Destinée Production"]');
         self::assertSame(
-            ['Compagnie', 'Spectacles', 'Agenda', 'Ateliers'],
+            ['Compagnie', 'Spectacles', 'Agenda', 'Ateliers', 'Contact'],
             $crawler->filter('.home-nav a')->each(static fn ($link): string => $link->text()),
         );
         self::assertSame('/compagnie', $crawler->filter('.home-nav a')->first()->attr('href'));
         self::assertSelectorCount(2, '.home-figure');
         self::assertSelectorExists('.felt-border');
-        // The home page has its own layout: no MENU button or footer.
+        // The home page has its own layout: no MENU button, but the footer under it.
         self::assertSelectorNotExists('#site-menu');
-        self::assertSelectorNotExists('.site-footer');
+        self::assertSelectorExists('.site-footer a[href="/mentions-legales"]');
+        // The presentation of the company, by default the text of the brief.
+        self::assertSelectorTextContains('.home-intro', 'compagnie de clown et de théâtre créée en 2025 à Montpellier');
     }
 
     public function testMenuMarksTheCurrentSection(): void

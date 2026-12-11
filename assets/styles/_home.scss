@@ -12,6 +12,9 @@
 
 .home-center {
     grid-area: 1 / 2;
+    // Above the characters, which are positioned (absolute) on small screens.
+    position: relative;
+    z-index: 1;
     align-self: center;
     display: flex;
     flex-direction: column;
@@ -142,4 +145,14 @@
             right: 0;
         }
     }
+}
+
+// Presentation of the company, under the first screen and before the footer.
+.home-intro {
+    width: min(720px, 100% - 2 * (#{$felt-inset} + 32px));
+    margin: 0 auto;
+    padding: 64px 0 24px;
+    text-align: center;
+    font-size: 1.15rem;
+    line-height: 1.7;
 }

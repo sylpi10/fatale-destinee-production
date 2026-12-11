@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 /**
@@ -36,9 +37,9 @@ final class SiteImagesCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Images du site')
-            ->setEntityLabelInPlural('Images du site')
-            ->setPageTitle(Crud::PAGE_EDIT, 'Images du site');
+            ->setEntityLabelInSingular('Accueil et images')
+            ->setEntityLabelInPlural('Accueil et images')
+            ->setPageTitle(Crud::PAGE_EDIT, 'Accueil et images');
     }
 
     public function configureActions(Actions $actions): Actions
@@ -66,6 +67,9 @@ final class SiteImagesCrudController extends AbstractCrudController
         yield $this->imageField('homeRightImage', 'Image de droite', 1600);
         yield TextField::new('homeRightImageAlt', 'Description de l’image de droite')
             ->setHelp('Qui est sur l’image, pour les malvoyants et Google (texte alternatif).');
+        yield TextEditorField::new('homeIntro', 'Texte de présentation')
+            ->setNumOfRows(6)
+            ->setHelp('Sous le menu de la page d’accueil, avant le bas de page. Laisser une ligne vide entre deux paragraphes. Vide : pas de texte.');
     }
 
     private function imageField(string $property, string $label, int $maxSize): ImageField

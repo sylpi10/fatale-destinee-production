@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\SiteImagesRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Images shared by the whole site: the logo and the two people of the home page.
+ * Images shared by the whole site (the logo and the two people of the home page),
+ * and the presentation text of the home page.
  * Only one row. An empty image keeps the one of assets/images.
  */
 #[ORM\Entity(repositoryClass: SiteImagesRepository::class)]
@@ -39,6 +41,14 @@ class SiteImages
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     private ?string $homeRightImageAlt = 'Angéline Delourme';
+
+    /** Under the logo and the menu of the home page; HTML from the admin's rich editor. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $homeIntro = self::DEFAULT_HOME_INTRO;
+
+    public const string DEFAULT_HOME_INTRO = '<div>Fatale Destinée Production est une compagnie de clown et de théâtre créée en 2025 à Montpellier par Angéline Delourme et Teddy Moulin. Elle crée des spectacles où l’absurde, l’humour décalé et la poésie interrogent notre place dans le monde.</div>'
+        .'<div><br></div>'
+        .'<div>Ses spectacles se jouent en salle et en rue : théâtres, festivals, saisons culturelles, médiathèques et communes de l’Hérault et d’Occitanie, et au-delà.</div>';
 
     public function getId(): ?int
     {
@@ -101,6 +111,18 @@ class SiteImages
     public function setHomeRightImageAlt(?string $homeRightImageAlt): static
     {
         $this->homeRightImageAlt = $homeRightImageAlt;
+
+        return $this;
+    }
+
+    public function getHomeIntro(): ?string
+    {
+        return $this->homeIntro;
+    }
+
+    public function setHomeIntro(?string $homeIntro): static
+    {
+        $this->homeIntro = $homeIntro;
 
         return $this;
     }

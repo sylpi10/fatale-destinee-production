@@ -52,7 +52,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(CompanyCrudController::class, 'La compagnie', 'fa fa-building-columns')
             ->setAction(Action::EDIT)
             ->setEntityId((int) $this->companyRepository->get()->getId());
-        yield MenuItem::linkTo(SiteImagesCrudController::class, 'Images du site', 'fa fa-images')
+        yield MenuItem::linkTo(SiteImagesCrudController::class, 'Accueil et images', 'fa fa-images')
             ->setAction(Action::EDIT)
             ->setEntityId((int) $this->siteImagesRepository->get()->getId());
         yield MenuItem::linkTo(UserCrudController::class, 'Membres et comptes', 'fa fa-users');
