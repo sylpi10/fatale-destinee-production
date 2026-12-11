@@ -40,8 +40,8 @@ final class ShowControllerTest extends WebTestCase
                 ->setMinimumAge(8)
                 ->setVenues('EXT / INT')
                 ->setDurationMinutes(55)
-                ->setCatchphrase('Moroze cherche sa place.')
-                ->setSynopsis("Premier paragraphe.\n\nSecond paragraphe.")
+                ->setCatchphrase('<div>Moroze cherche <em>sa</em> place.</div>')
+                ->setSynopsis('<div>Premier <strong>paragraphe</strong>.<script>alert(1)</script></div><div><br></div><div onclick="alert(1)">Second <a href="javascript:alert(1)">paragraphe</a>.</div>')
                 ->addCredit((new ShowCredit())->setRole('De et avec')->setPeople('Teddy Moulin')),
             (new Show())->setTitle('Brouillon')->setSlug('brouillon')->setPosition(0),
         );
@@ -71,7 +71,13 @@ final class ShowControllerTest extends WebTestCase
             $this->client->getCrawler()->filter('.show-facts li')->each(static fn ($li): string => $li->text()),
         );
         self::assertSelectorTextSame('.catchphrase', 'Moroze cherche sa place.');
-        self::assertSelectorCount(2, '.show-columns p:not(.catchphrase):not(.placeholder)');
+        self::assertSelectorTextSame('.catchphrase em', 'sa');
+        // Formatting from the admin's rich editor is kept, anything risky is stripped.
+        self::assertSelectorTextSame('.synopsis strong', 'paragraphe');
+        self::assertSelectorNotExists('.synopsis script');
+        self::assertSelectorNotExists('.synopsis [onclick]');
+        self::assertSelectorNotExists('.synopsis a[href^="javascript"]');
+        self::assertSelectorTextContains('.synopsis', 'Second paragraphe.');
         self::assertSelectorTextSame('.credits dd', 'Teddy Moulin');
         // No document, date or photo: no "Espace pro", "Quelques dates jouées" or carousel.
         self::assertSelectorNotExists('.pro-links');

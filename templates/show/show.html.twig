@@ -45,8 +45,8 @@
 
     {# Sketch 5': catchphrase and teaser on the left, synopsis on the right. #}
     <div class="section show-columns teaser">
-        {% if show.catchphrase %}
-            <p class="catchphrase">{{ show.catchphrase }}</p>
+        {% if show.catchphrase|striptags|trim is not empty %}
+            <div class="catchphrase rich-text">{{ show.catchphrase|sanitize_html('app.rich_text') }}</div>
         {% endif %}
         <div class="teaser-wrapper">
             {% if show.teaserFile %}
@@ -60,13 +60,11 @@
                         allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
                 </div>
             {% endif %}
-            {% if show.synopsis|paragraphs is not empty %}
+            {% if show.synopsis|striptags|trim is not empty %}
                 {# One block, so all the paragraphs stay in the column next to the teaser. #}
-                <div class="synopsis">
+                <div class="synopsis rich-text">
                     <h2 class="sr-only">Synopsis</h2>
-                    {% for paragraph in show.synopsis|paragraphs %}
-                        <p>{{ paragraph|nl2br }}</p>
-                    {% endfor %}
+                    {{ show.synopsis|sanitize_html('app.rich_text') }}
                 </div>
             {% endif %}
         </div>

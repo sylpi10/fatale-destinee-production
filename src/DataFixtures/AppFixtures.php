@@ -88,10 +88,11 @@ final class AppFixtures extends Fixture
             ->setMinimumAge(8)
             ->setVenues('EXT / INT')
             ->setDurationMinutes(55)
-            ->setCatchphrase('Moroze cherche sa place. Jean-Michel Bonheur a réponse à tout.')
+            ->setCatchphrase('<div>Moroze cherche sa place. Jean-Michel Bonheur a réponse à tout.</div>')
             ->setSynopsis(
-                "Entre crises existentielles, rêves d’écureuils mignons et vérités douteuses, une question demeure : et si le problème, c’était simplement d’être là ?\n\n"
-                ."Un solo plus ou moins autobiographique, bien que fictionnel, à plusieurs, et vaguement inspiré de faits qui n'ont probablement jamais eu lieu."
+                '<div>Entre crises existentielles, rêves d’écureuils mignons et vérités douteuses, une question demeure : et si le problème, c’était simplement d’être <em>là</em> ?</div>'
+                .'<div><br></div>'
+                ."<div>Un solo plus ou moins autobiographique, bien que fictionnel, à plusieurs, et vaguement inspiré de faits qui n'ont probablement jamais eu lieu.</div>"
             )
             ->setImage($this->copy('spectacles', 'qu-est-ce-que-je-fous-la.webp'))
             ->addCredit((new ShowCredit())->setRole('De et avec')->setPeople('Teddy Moulin')->setPosition(1))

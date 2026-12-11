@@ -50,7 +50,7 @@ final class ShowCrudControllerTest extends WebTestCase
             'Show[published]' => '1',
             'Show[genre]' => 'Clown',
             'Show[durationMinutes]' => '45',
-            'Show[synopsis]' => 'Un synopsis.',
+            'Show[synopsis]' => '<div>Un <strong>synopsis</strong>.</div>',
         ]);
         self::assertResponseIsSuccessful();
 
@@ -62,6 +62,7 @@ final class ShowCrudControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextSame('h1', 'Nouveau spectacle');
         self::assertSelectorTextSame('.show-subtitle', 'Un sous-titre');
+        self::assertSelectorTextSame('.synopsis strong', 'synopsis');
     }
 
     public function testUploadedPhotoIsStoredAndShownAsWebp(): void

@@ -18,7 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\SlugField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 
@@ -95,10 +95,12 @@ final class ShowCrudController extends AbstractCrudController
         yield IntegerField::new('durationMinutes', 'Durée (minutes)')->hideOnIndex();
 
         yield FormField::addTab('Textes et teaser');
-        yield TextareaField::new('catchphrase', 'Phrase d’accroche')->hideOnIndex();
-        yield TextareaField::new('synopsis', 'Synopsis')
+        yield TextEditorField::new('catchphrase', 'Phrase d’accroche')
+            ->setNumOfRows(3)
+            ->hideOnIndex();
+        yield TextEditorField::new('synopsis', 'Synopsis')
             ->setNumOfRows(10)
-            ->setHelp('Séparer les paragraphes par une ligne vide.')
+            ->setHelp('Gras, italique, listes et liens sont repris sur le site. Laisser une ligne vide entre deux paragraphes.')
             ->hideOnIndex();
         yield FormField::addFieldset('Teaser')
             ->setHelp('Au choix : un lien YouTube / Vimeo, ou un fichier vidéo. Si les deux sont remplis, le fichier est affiché.')

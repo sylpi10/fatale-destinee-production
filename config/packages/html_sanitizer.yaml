@@ -1,0 +1,23 @@
+framework:
+    html_sanitizer:
+        sanitizers:
+            # Text formatted in the admin's rich editor (Trix): only the tags its toolbar makes.
+            app.rich_text:
+                allow_elements:
+                    p: []
+                    div: []
+                    br: []
+                    strong: []
+                    em: []
+                    del: []
+                    ul: []
+                    ol: []
+                    li: []
+                    blockquote: []
+                    a: [href]
+                # The page already has its h1; a Trix "heading" or "code" keeps its text only.
+                block_elements: [h1, pre]
+                allowed_link_schemes: [http, https, mailto, tel]
+                force_attributes:
+                    a:
+                        rel: noopener

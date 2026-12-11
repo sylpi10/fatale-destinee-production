@@ -29,7 +29,10 @@ final class TextExtension
     #[AsTwigFilter('excerpt')]
     public function excerpt(?string $text, int $length = 155): string
     {
-        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) $text)));
+        // Rich text from the admin editor: a tag between two paragraphs must leave a space.
+        $text = (string) preg_replace('#<(script|style)\b.*?</\1>#is', '', (string) $text);
+        $text = strip_tags((string) preg_replace('#<(br|/?(div|p|li|h\d|blockquote))\b[^>]*>#i', ' ', $text));
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5)));
         if (mb_strlen($text) <= $length) {
             return $text;
         }
