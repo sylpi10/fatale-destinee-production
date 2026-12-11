@@ -2,7 +2,7 @@
 // --- Spectacles  ---
 .shows {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 40px;
 }
 
@@ -163,12 +163,12 @@
             margin: 0 !important;
             font-family: $font-menu;
             font-weight: 500;
-            font-size: clamp(1.3rem, 3vw, 1.8rem);
+            font-size: clamp(1.1rem, 3vw, 1.8rem);
             letter-spacing: 0.03em;
             color: $red;
             @media (max-width: $bp-nav) {
-                bottom: auto;
-                top: -20px;
+                // bottom: auto;
+                // top: -20px;
             }
         }
     }
@@ -186,7 +186,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 14px;
-        margin: 0 0 56px;
+        margin: 0 0 36px;
         padding: 0;
         list-style: none;
     }
@@ -207,7 +207,7 @@
             margin: 0;
             font-family: $font-hand;
             font-weight: 700;
-            font-size: 2.1rem;
+            font-size: clamp(1.1rem, 3vw, 1.8rem);
             line-height: 1.25;
             color: $red;
         }
@@ -217,12 +217,16 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px 42px;
             align-items: start;
-
+            .synopsis {
+                font-size: 1.1rem;
+            }
             @media (max-width: $bp-nav) {
                 grid-template-columns: minmax(0, 1fr);
+                .synopsis {
+                    font-size: 0.95rem;
+                }
             }
-
-            .synopsis p:first-of-type {
+            p:first-of-type {
                 margin-top: 0;
             }
 
@@ -671,8 +675,18 @@
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: calc(100vh - 2 * var(--felt-inset) - var(--document-bar-height) - var(--document-bottom-gap));
-    height: calc(100dvh - 2 * var(--felt-inset) - var(--document-bar-height) - var(--document-bottom-gap));
+    height: calc(
+        100vh - 2 *
+            var(--felt-inset) - var(--document-bar-height) - var(
+                --document-bottom-gap
+            )
+    );
+    height: calc(
+        100dvh - 2 *
+            var(--felt-inset) - var(--document-bar-height) - var(
+                --document-bottom-gap
+            )
+    );
     min-height: 360px;
     padding: 8px;
     &__fallback {
