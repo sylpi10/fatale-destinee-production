@@ -34,6 +34,11 @@ class ShowPartner
     #[Assert\NotBlank(message: 'Choisissez le logo du partenaire.')]
     private ?string $logo = null;
 
+    /** Optional backdrop behind the logo, for white or grey logos on a transparent background: "#141414". */
+    #[ORM\Column(length: 7, nullable: true)]
+    #[Assert\CssColor(formats: Assert\CssColor::HEX_LONG, message: 'Couleur au format #RRGGBB, par exemple #141414.')]
+    private ?string $logoBackground = null;
+
     #[ORM\Column]
     private int $position = 0;
 
@@ -79,6 +84,19 @@ class ShowPartner
     public function setLogo(?string $logo): static
     {
         $this->logo = $logo;
+
+        return $this;
+    }
+
+    public function getLogoBackground(): ?string
+    {
+        return $this->logoBackground;
+    }
+
+    public function setLogoBackground(?string $logoBackground): static
+    {
+        $logoBackground = trim((string) $logoBackground);
+        $this->logoBackground = '' === $logoBackground ? null : strtolower($logoBackground);
 
         return $this;
     }

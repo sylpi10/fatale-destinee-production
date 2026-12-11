@@ -214,7 +214,7 @@ final class ShowCrudControllerTest extends WebTestCase
             }
 
             $client->request('GET', '/spectacles/spectacle-en-tournee');
-            self::assertSelectorTextContains('.played-dates', 'PerpignanFestival de printemps');
+            self::assertSelectorTextContains('.played-dates', 'Perpignan Festival de printemps');
             self::assertSelectorCount(2, '.carousel img');
         } finally {
             foreach ($show->getGalleryPhotos() as $photo) {
@@ -250,8 +250,8 @@ final class ShowCrudControllerTest extends WebTestCase
         // What the "Ajouter" button of the collection adds in the browser.
         $values = $form->getPhpValues();
         $values['Show']['partners'] = [
-            ['name' => 'Région Occitanie', 'position' => '1'],
-            ['name' => 'Ville de Montpellier', 'position' => '2'],
+            ['name' => 'Région Occitanie', 'logoBackground' => '', 'position' => '1'],
+            ['name' => 'Ville de Montpellier', 'logoBackground' => '#1A1A1A', 'position' => '2'],
         ];
         $files = $form->getPhpFiles();
         foreach (['occitanie.png' => 'image/png', 'ville.jpg' => 'image/jpeg'] as $name => $type) {
@@ -267,6 +267,8 @@ final class ShowCrudControllerTest extends WebTestCase
 
         try {
             self::assertCount(2, $logos);
+            // Empty: no backdrop; a hex is stored lowercased.
+            self::assertSame([null, '#1a1a1a'], $show->getPartners()->map(static fn ($partner): ?string => $partner->getLogoBackground())->toArray());
             [$occitanie, $ville] = $logos;
             // Shrunk to 600 px, transparency kept; a small logo keeps its size.
             self::assertSame([600, 200, IMAGETYPE_WEBP], \array_slice(getimagesize($uploadDir.$occitanie), 0, 3));
@@ -276,7 +278,7 @@ final class ShowCrudControllerTest extends WebTestCase
             $crawler = $client->request('GET', '/spectacles/spectacle-soutenu');
             self::assertSame(
                 ['Région Occitanie', 'Ville de Montpellier'],
-                $crawler->filter('.partners figure figcaption')->each(static fn ($caption): string => $caption->text()),
+                $crawler->filter('.partners img')->each(static fn ($logo): string => (string) $logo->attr('alt')),
             );
         } finally {
             foreach ($logos as $file) {
@@ -300,11 +302,12 @@ final class ShowCrudControllerTest extends WebTestCase
             'Show[slug]' => 'spectacle-sans-logo',
         ]);
         $values = $form->getPhpValues();
-        $values['Show']['partners'] = [['name' => '', 'position' => '1']];
+        $values['Show']['partners'] = [['name' => '', 'logoBackground' => 'noir', 'position' => '1']];
         $client->request('POST', $form->getUri(), $values, $form->getPhpFiles());
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Choisissez le logo du partenaire.');
+        self::assertSelectorTextContains('body', 'Couleur au format #RRGGBB');
         self::assertNull(static::getContainer()->get(ShowRepository::class)->findOneBy(['slug' => 'spectacle-sans-logo']));
     }
 

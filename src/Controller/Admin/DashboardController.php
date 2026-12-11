@@ -9,6 +9,7 @@ use App\Repository\SiteImagesRepository;
 use App\Repository\WorkshopRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Config\UserMenu;
@@ -39,6 +40,11 @@ final class DashboardController extends AbstractDashboardController
             ->setTitle('Fatale Destinée Production')
             ->setFaviconPath('images/favicon.png')
             ->setLocales(['fr']);
+    }
+
+    public function configureAssets(): Assets
+    {
+        return parent::configureAssets()->addAssetMapperEntry('admin');
     }
 
     public function configureMenuItems(): iterable

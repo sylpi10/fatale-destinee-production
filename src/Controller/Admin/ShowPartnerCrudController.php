@@ -44,6 +44,12 @@ final class ShowPartnerCrudController extends AbstractCrudController
             ->mimeTypes('image/jpeg,image/png,image/gif,image/webp', 'JPEG, PNG, GIF ou WebP uniquement.')
             ->maxSize('20M')
             ->setHelp('Converti en WebP et réduit à 600 px. PNG à fond transparent de préférence.');
+        // A text field, not a native picker alone: a picker can't be left empty (it always sends #000000).
+        // assets/admin.js puts a picker next to it, kept in sync.
+        yield TextField::new('logoBackground', 'Fond du logo')
+            ->setColumns(4)
+            ->setHtmlAttributes(['data-color-picker' => true, 'placeholder' => '#141414', 'maxlength' => 7])
+            ->setHelp('Facultatif. Pour un logo blanc ou gris sur fond transparent, qui ne se verrait pas sur le papier du site. Vide : pas de fond.');
         yield IntegerField::new('position', 'Ordre');
     }
 }

@@ -217,16 +217,20 @@ final class ShowControllerTest extends WebTestCase
 
         $this->client->request('GET', '/spectacles/girouette');
         self::assertSame(
-            ['20 mai 2026 – MontpellierFestival Saperlipopette', '2 mars 2026 – Perpignan'],
-            $this->client->getCrawler()->filter('.played-dates li')->each(static fn ($li): string => $li->text()),
+            ['2026-05-20 Montpellier Festival Saperlipopette', '2026-03-02 Perpignan'],
+            $this->client->getCrawler()->filter('.played-dates li')->each(
+                static fn ($li): string => $li->filter('time')->attr('datetime').' '.$li->filter('.played-dates__info')->text(),
+            ),
         );
+        // Shown as a calendar leaf: month, day, year.
+        self::assertSelectorTextSame('.played-dates li:first-child .date-leaf', 'mai 20 2026');
 
         // Today's date is still to come; the draft show's date is not listed.
         $this->client->request('GET', '/agenda');
         self::assertSame(
-            [['15 juin 2026', 'Girouette', 'Sète'], ['1 sept. 2026', 'Girouette', 'Nîmes']],
+            [['2026-06-15', 'Girouette', 'Sète'], ['2026-09-01', 'Girouette', 'Nîmes']],
             $this->client->getCrawler()->filter('.agenda-row')->each(static fn ($row): array => [
-                $row->filter('.agenda-row-date')->text(),
+                $row->filter('time.date-leaf')->attr('datetime'),
                 $row->filter('.agenda-row-show')->text(),
                 $row->filter('.agenda-row-place')->text(),
             ]),
@@ -280,18 +284,22 @@ final class ShowControllerTest extends WebTestCase
             ->setTitle('Girouette')
             ->setSlug('girouette')
             ->setPublished(true)
-            ->addPartner((new ShowPartner())->setName('Ville de Montpellier')->setLogo('montpellier.webp')->setPosition(2))
+            ->addPartner((new ShowPartner())->setName('Ville de Montpellier')->setLogo('montpellier.webp')->setLogoBackground('#141414')->setPosition(2))
             ->addPartner((new ShowPartner())->setName('Région Occitanie')->setLogo('occitanie.webp')->setPosition(1)));
         // Reloaded from the database, as on a real visit, so the order comes from the positions.
         static::getContainer()->get(EntityManagerInterface::class)->clear();
 
         $this->client->request('GET', '/spectacles/girouette');
-        self::assertSelectorExists('.partners figure img[src="/uploads/spectacles/occitanie.webp"][alt=""]');
-        // In the order chosen in the admin, named for screen readers.
+        self::assertSelectorExists('.partners img[src="/uploads/spectacles/occitanie.webp"][alt="Région Occitanie"]');
+        // In the order chosen in the admin; no visible caption, the name is the alt text.
+        self::assertSelectorNotExists('.partners figcaption');
         self::assertSame(
             ['Région Occitanie', 'Ville de Montpellier'],
-            $this->client->getCrawler()->filter('.partners figure figcaption')->each(static fn ($caption): string => $caption->text()),
+            $this->client->getCrawler()->filter('.partners img')->each(static fn ($logo): string => (string) $logo->attr('alt')),
         );
+        // Only the logo given a background colour in the admin gets a backdrop.
+        self::assertSelectorCount(1, '.partner--backdrop');
+        self::assertSelectorExists('.partner--backdrop[style="--partner-bg: #141414"] img[alt="Ville de Montpellier"]');
 
         // No logo: no section, and no placeholder.
         $this->client->request('GET', '/spectacles/qu-est-ce-que-je-fous-la');

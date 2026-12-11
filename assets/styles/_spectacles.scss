@@ -138,22 +138,24 @@
     margin: 0 auto;
     .title-wrapper {
         display: flex;
-        align-items: baseline;
+        flex-direction: column;
         justify-content: center;
+        align-items: flex-end;
         margin: 32px 0 20px;
-        gap: 10px 40px;
-        padding: 0 40px;
+        gap: 10px;
+        width: fit-content;
         @media (max-width: $bp-nav) {
             flex-direction: column;
         }
         .show-title {
-            display: inline-block;
             font-family: $font-title;
             font-weight: 400;
             font-size: clamp(2.6rem, 6vw, 4.2rem);
             line-height: 1.05;
             letter-spacing: 0.03em;
             color: $red;
+            margin-block-start: 0;
+            margin-block-end: 0;
         }
 
         .show-subtitle {
@@ -163,7 +165,6 @@
             font-family: $font-menu;
             font-weight: 500;
             font-size: clamp(1.3rem, 3vw, 1.8rem);
-            // line-height: 1.25;
             letter-spacing: 0.03em;
             color: $red;
             @media (max-width: $bp-nav) {
@@ -271,13 +272,11 @@
 
 .credits {
     margin: 0;
-
     dt {
         font-weight: 700;
     }
-
     dd {
-        margin: 0 0 10px;
+        margin: -8px 0 10px 0;
     }
 }
 
@@ -287,30 +286,24 @@
     justify-content: center;
     align-items: center;
     gap: 28px;
-    margin: 0;
+    margin: 40px 0 0 0;
     padding: 0;
     list-style: none;
-
     .partner {
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        margin: 0;
-    }
+        width: fit-content;
+        img {
+            display: block;
+            width: auto;
+            max-height: 70px;
+        }
 
-    img {
-        display: block;
-        width: auto;
-        max-height: 80px;
-        height: 130px;
-    }
-
-    figcaption {
-        max-width: 160px;
-        font-size: 0.85rem;
-        text-align: center;
-        color: $ink-soft;
+        // Light logos on a transparent background get the colour chosen in the admin behind them.
+        &--backdrop {
+            padding: 10px 16px;
+            background: var(--partner-bg);
+            border-radius: 4px;
+        }
     }
 }
 
@@ -399,7 +392,7 @@
 }
 
 .carousel {
-    width: 75%;
+    width: 50%;
     margin: auto;
     position: relative;
     @media (max-width: $bp-nav) {
